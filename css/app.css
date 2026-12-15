@@ -1377,6 +1377,23 @@ html.ib-on .totop { display: none; }
 .kstrip-add .ks-ic { width: 2.3rem; height: 2.3rem; padding: .5rem; flex: none; border-radius: .7rem; background: var(--kesari); color: #fff; }
 .kstrip-add .ks-t b { color: var(--kesari-ink); }
 .kstrip-add .ks-t small { color: var(--muted); font-size: .85rem; }
+/* જાણકાર વોટ્સએપ પર: ચેનલ + ગ્રુપ (હોમ, આજે શું નવું; યુઝર 15/12/26) */
+.wajoin { margin: 1.25rem 0; padding: 1rem; border-radius: 1rem; border: 1px solid #b7dcc6; background: #ecf7f0; min-width: 0; }
+.wajoin { border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+.wj-top { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.wj-ic { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .75rem; background: #1f9d55; color: #fff; }
+.wj-ic .ic { width: 1.4rem; height: 1.4rem; }
+.wj-t { display: grid; flex: 1; min-width: 0; line-height: 1.35; }
+.wj-t b { font-size: 1.05rem; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+.wj-t small { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.wajoin .act2 { margin-top: .85rem; }
+.btn-wa { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+.btn-wa:hover { border-color: #1f9d55; color: #fff; filter: brightness(1.08); }
+@media (min-width: 1024px) {
+  .wajoin { display: flex; align-items: center; gap: 1.5rem; padding: 1rem 1.25rem; }
+  .wajoin .wj-top { flex: 1; }
+  .wajoin .act2 { flex: none; width: 30rem; margin-top: 0; }
+}
 .kstrip-add .chev { color: var(--kesari-ink); flex: none; }
 .kfilter { display: grid; gap: .9rem; }
 @media (min-width: 720px) { .kfilter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
