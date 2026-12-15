@@ -640,6 +640,7 @@ function viewHome() {
     ${kendraStrip()}
     ${homeDhyan()}
     ${homeWho(p)}
+    ${waJoinBox()}
     ${kendraAddStrip()}
     ${otherApps()}
     ${followUs()}`;
@@ -815,6 +816,20 @@ function otherApps() {
           ${icon('external', 'ic-sm oapp-go')}
         </a>`).join('')}
       </div>
+    </section>`;
+}
+
+// જાણકારની વોટ્સએપ ચેનલ + ગ્રુપ (યુઝર 15/12/26): હોમ અને "આજે શું નવું" ના છેલ્લે. લિંક js/config.js → whatsapp.
+function waJoinBox() {
+  const w = APP.whatsapp || {};
+  if (!w.channel && !w.group) return '';
+  return `
+    <section class="wajoin" aria-label="${esc(APP.name)} વોટ્સએપ પર" data-wa-join>
+      <div class="wj-top"><span class="wj-ic">${socialIcon('whatsapp')}</span><span class="wj-t"><b>${esc(APP.name)} વોટ્સએપ પર</b><small>નવી યોજના, છેલ્લી તારીખ અને જરૂરી ચેતવણી સીધી તમારા વોટ્સએપમાં</small></span></div>
+      <div class="act2">${[
+        w.channel && `<a class="btn btn-wa" href="${esc(w.channel)}" target="_blank" rel="noopener" data-wa-join="channel">${socialIcon('whatsapp')}ચેનલ ફોલો કરો</a>`,
+        w.group && `<a class="btn btn-ok" href="${esc(w.group)}" target="_blank" rel="noopener" data-wa-join="group">${icon('users')}ગ્રુપમાં જોડાઓ</a>`,
+      ].filter(Boolean).join('')}</div>
     </section>`;
 }
 
@@ -1231,7 +1246,8 @@ function viewToday() {
         : ''
     }
     ${types.length > 1 ? `<div class="chips news-chips" role="group" aria-label="પ્રકાર">${chip('', 'બધું', all.length)}${types.map((k) => chip(k, NEWS_TYPES[k].label, all.filter((u) => u.type === k).length)).join('')}</div>` : ''}
-    ${newsList(items)}`;
+    ${newsList(items)}
+    ${waJoinBox()}`;
 }
 
 // "તમે કોણ છો" પ્રમાણે: પોતાના વર્ગની પોસ્ટ "તમારા માટે" માં ઉપર, બાકીની "બીજી માહિતી" માં (યુઝર, આગળનું કામ 1)
@@ -1980,6 +1996,12 @@ function sathiFaq(id) {
       return P('તમારી પ્રોફાઇલ, સેવ કરેલું અને આ ચેટ ફક્ત તમારા ફોનમાં રહે છે. અમે આધાર, બેંક વિગત કે OTP ક્યારેય માંગતા નથી.') + chipRow(chipLink('#/privacy', 'lock', 'ગોપનીયતા નીતિ'));
     case 'share':
       return P('એપ મિત્રો અને કુટુંબને મોકલો, એક ટેપમાં:') + `<div class="sb-chips"><a class="chip chip-wa" href="${shareAppLink()}" target="_blank" rel="noopener">${icon('share', 'ic-sm')}વોટ્સએપ પર એપ મોકલો</a></div>`;
+    case 'whatsapp': {
+      const w = APP.whatsapp || {};
+      if (!w.channel && !w.group) return P('હાલ જાણકારનું વોટ્સએપ ગ્રુપ નથી. નવી માહિતી "આજે શું નવું" માં.') + chipRow(chipLink('#/today', 'bell', 'આજે શું નવું'));
+      return P(`હા, ${esc(APP.name)} ની વોટ્સએપ ચેનલ અને ગ્રુપ છે. નવી યોજના, છેલ્લી તારીખ અને જરૂરી ચેતવણી ત્યાં પણ આવે છે:`) +
+        `<div class="sb-chips">${w.channel ? `<a class="chip chip-wa" href="${esc(w.channel)}" target="_blank" rel="noopener">${socialIcon('whatsapp')}ચેનલ ફોલો કરો</a>` : ''}${w.group ? `<a class="chip chip-wa" href="${esc(w.group)}" target="_blank" rel="noopener">${icon('users', 'ic-sm')}ગ્રુપમાં જોડાઓ</a>` : ''}</div>`;
+    }
     case 'install':
       return APP.playStore && APP.playStore.live
         ? P('Play Store પરથી ઇન્સ્ટોલ કરો:') + chipRow(chipLink(`https://play.google.com/store/apps/details?id=${APP.playStore.id}`, 'download', 'Play Store', true))
@@ -2552,6 +2574,7 @@ function shareAppText() {
     ],
     ['🆓 મફત · લોગિન વગર · સરળ ગુજરાતી'],
     ['👇 ખોલો:', appUrl()],
+    APP.whatsapp && APP.whatsapp.channel ? ['🔔 નવી યોજના વોટ્સએપ પર — ચેનલ ફોલો કરો:', APP.whatsapp.channel] : null,
   ]);
 }
 function shareAppLink() {

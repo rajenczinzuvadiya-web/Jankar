@@ -2,7 +2,7 @@
 export const APP = {
   name: 'જાણકાર',
   // દરેક નવા પ્રકાશન વખતે વધારવું (ફક્ત નોંધ માટે, એપમાં દેખાતું નથી).
-  version: '0.31.0',
+  version: '0.32.0',
   // એપ શું છે તેની એક સાદી લીટી (સ્વાગત પેજ અને વોટ્સએપથી એપ મોકલો ત્યારે).
   about: 'યોજના, સહાય અને દાખલાની માહિતી, ગુજરાતીમાં.',
   // KruPa ની બીજી બે એપ (હોમ પર "અમારી બીજી એપ", ફૂટર, મેનુમાં "ઓપરેટર માટે")
@@ -17,6 +17,12 @@ export const APP = {
     { id: 'facebook', label: 'Facebook', action: 'Facebook પર ફોલો કરો', href: 'https://www.facebook.com/krupadigitalhub', color: '#1877f2' },
     { id: 'instagram', label: 'Instagram', action: 'Instagram પર ફોલો કરો', href: 'https://www.instagram.com/krupadigitalhub', color: '#c13584' },
   ],
+  // જાણકારની પોતાની વોટ્સએપ ચેનલ અને ગ્રુપ (યુઝર 15/12/26): હોમ, "આજે શું નવું", સાથી અને "એપ મોકલો" ના મેસેજમાં.
+  // ખાલી '' = ત્યાં ન દેખાય. પોસ્ટના ફોટા અને લખાણ: social/whatsapp/
+  whatsapp: {
+    channel: 'https://whatsapp.com/channel/0029VbE9VRC1Hspq9Ol3zE0m',
+    group: 'https://chat.whatsapp.com/HjE5pL0ncEi0CUqVSbHhEq',
+  },
   // છેલ્લી તારીખ કેટલા દિવસ પહેલાં યાદ કરાવવી
   reminderDays: 7,
   // સંપર્ક: ભરશો એટલે એપમાં "ભૂલ જણાવો" અને "સંપર્ક" બટન દેખાશે.

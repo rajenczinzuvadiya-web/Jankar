@@ -184,6 +184,7 @@ const FAQ = [
   ['status', ['સ્ટેટસ', 'status', 'મંજૂર', 'manjur', 'approve', 'approved', 'શું થયું', 'su thayu', 'shu thayu'], false],
   ['trust', ['સાચી', 'સાચું', 'sachi', 'sachu', 'ભરોસો', 'bharoso', 'વિશ્વાસ', 'vishvas', 'ખોટી', 'khoti', 'source'], false],
   ['privacy', ['ગોપનીયતા', 'privacy', 'ડેટા', 'data', 'સુરક્ષિત', 'safe', 'સેફ'], true],
+  ['whatsapp', ['ગ્રુપ', 'group', 'grup', 'ચેનલ', 'channel', 'chenal', 'chanel', 'વોટ્સએપ ગ્રુપ', 'વોટ્સએપ ચેનલ', 'whatsapp group', 'whatsapp channel', 'ગ્રુપ જોડા', 'ચેનલ ફોલો', 'group join', 'channel follow', 'ગ્રુપ લિંક', 'ચેનલ લિંક', 'group link', 'channel link'], false],
   ['share', ['શેર', 'share', 'મોકલવી', 'મોકલું', 'moklu', 'moklvi', 'મિત્રો', 'mitro'], true],
   ['install', ['ઇન્સ્ટોલ', 'install', 'ડાઉનલોડ', 'download', 'પ્લે સ્ટોર', 'play store', 'playstore'], false],
   ['news', ['નવી યોજના', 'નવું શું', 'navi yojana', 'navu shu', 'new', 'latest', 'આજે શું નવું'], false],
