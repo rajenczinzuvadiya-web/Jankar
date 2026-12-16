@@ -30,7 +30,12 @@ for (let i = 0; i < info.n; i++) {
   const t = still !== null ? still : tlFile ? (() => { const s = JSON.parse(fs.readFileSync(tlFile, 'utf8')).scenes[i]; return s.start + s.dur * 0.92; })() : i * 5 + 4.6;
   const r = await page.evaluate(t => window.REEL.drawFrame(t), t);
   const bad = checkBoxes(r.boxes, info.safe);
-  const hidden = r.boxes.filter(b => b.a < 0.99).map(b => b.s);
+  // આખું લખાણ ભાગના છેડે દેખાવું જોઈએ (ફોટો વહેલો હોય તો અવાજ સાથે હજી આવતું હોય)
+  const tEnd = tlFile ? (() => { const s = JSON.parse(fs.readFileSync(tlFile, 'utf8')).scenes[i]; return s.start + s.dur - 0.05; })() : t;
+  const rEnd = tEnd === t ? r : await page.evaluate(t => window.REEL.drawFrame(t), tEnd);
+  bad.push(...checkBoxes(rEnd.boxes, info.safe));
+  const hidden = rEnd.boxes.filter(b => b.a < 0.99).map(b => b.s);
+  if (tEnd !== t) await page.evaluate(t => window.REEL.drawFrame(t), t);
   say(r.scene === i && bad.length === 0 && hidden.length === 0, `દૃશ્ય ${i + 1}: લખાણ સલામત જગ્યામાં` + (bad.length ? ' — ' + bad.join('; ') : '') + (hidden.length ? ' — હજી દેખાતું નથી: ' + hidden.join(', ') : ''));
   const b64 = await page.evaluate(() => document.getElementById('c').toDataURL('image/png').split(',')[1]);
   const f = path.join(OUT, `scene-${i + 1}.png`);

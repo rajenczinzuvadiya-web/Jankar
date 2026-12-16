@@ -13,7 +13,19 @@
      "page": "home"
     }
    ],
-   "still": 0
+   "still": 0,
+   "voice": {
+    "segs": 3,
+    "words": [
+     7,
+     0,
+     0
+    ],
+    "at": [
+     0,
+     2
+    ]
+   }
   },
   {
    "bg": "royal",
@@ -31,7 +43,16 @@
     }
    ],
    "still": 0,
-   "stillTick": true
+   "stillTick": true,
+   "voice": {
+    "segs": 1,
+    "words": [
+     5
+    ],
+    "at": [
+     0
+    ]
+   }
   },
   {
    "bg": "white",
@@ -54,7 +75,19 @@
     }
    ],
    "still": 0,
-   "stillTick": true
+   "stillTick": true,
+   "voice": {
+    "segs": 2,
+    "words": [
+     0,
+     5
+    ],
+    "at": [
+     0,
+     "end"
+    ],
+    "tail": 0.9
+   }
   },
   {
    "bg": "navy",
@@ -72,7 +105,20 @@
     }
    ],
    "still": 0,
-   "stillTick": true
+   "stillTick": true,
+   "voice": {
+    "segs": 4,
+    "words": [
+     4,
+     2,
+     0,
+     0
+    ],
+    "at": [
+     0,
+     2
+    ]
+   }
   },
   {
    "bg": "light",
@@ -84,7 +130,18 @@
      "tick": 3
     }
    ],
-   "still": 0
+   "still": 0,
+   "voice": {
+    "segs": 3,
+    "words": [
+     2,
+     8,
+     0
+    ],
+    "at": [
+     0
+    ]
+   }
   },
   {
    "bg": "royal",
@@ -101,7 +158,19 @@
      "tick": 5
     }
    ],
-   "still": 1
+   "still": 1,
+   "voice": {
+    "segs": 3,
+    "words": [
+     2,
+     4,
+     0
+    ],
+    "at": [
+     0,
+     1
+    ]
+   }
   },
   {
    "bg": "kesari",
@@ -121,7 +190,20 @@
      "zoom": true
     }
    ],
-   "still": 2
+   "still": 2,
+   "voice": {
+    "segs": 2,
+    "words": [
+     3,
+     4
+    ],
+    "at": [
+     0,
+     1,
+     "end+0.9"
+    ],
+    "tail": 1.6
+   }
   },
   {
    "bg": "white",
@@ -136,7 +218,18 @@
      "zoom": true
     }
    ],
-   "still": 0
+   "still": 0,
+   "voice": {
+    "segs": 2,
+    "words": [
+     3,
+     5
+    ],
+    "at": [
+     0,
+     1.42
+    ]
+   }
   },
   {
    "bg": "green",
@@ -151,7 +244,19 @@
      "zoom": true
     }
    ],
-   "still": 0
+   "still": 0,
+   "voice": {
+    "segs": 3,
+    "words": [
+     2,
+     2,
+     4
+    ],
+    "at": [
+     0,
+     2
+    ]
+   }
   },
   {
    "bg": "navy",
@@ -163,7 +268,19 @@
     }
    ],
    "still": 0,
-   "cta": true
+   "cta": true,
+   "voice": {
+    "segs": 2,
+    "words": [
+     2,
+     3
+    ],
+    "at": [
+     0
+    ],
+    "tail": 1.8
+   }
   }
- ]
+ ],
+ "voiceNote": "voice = ઇલેવન લેબ્સના અવાજ (16/12/26, Bunty, eleven v4, 44 સે.) પ્રમાણે: segs = ટુકડા (વિરામથી), words = દરેક ટુકડે મોટા લખાણના શબ્દ, at = પગલું ક્યારે (1.42 = બીજા ટુકડાનો 42%; end = અવાજ પછી). નવો અવાજ = આ ફરી ગોઠવવું."
 }

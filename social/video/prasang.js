@@ -253,12 +253,12 @@
     ctx.restore();
   }
 
-  // ટચ: ☐ = લીટી વંચાય પછી (પગલાના ~60% સમયે); બીજા પેજ પર જવાનું = પેજ બદલાય તેની થોડી પહેલાં
+  // ટચ: ☐ = લીટી વંચાય પછી (પગલાના ~અડધા સમયે); બીજા પેજ પર જવાનું = પેજ બદલાય તેની થોડી પહેલાં
   function tapTime(sc, s) {
     const k = sc.steps.indexOf(s), nx = sc.steps[k + 1];
     const end = nx ? nx.t0 - 0.4 : TL[SCENES.indexOf(sc)].dur - 0.3;
     if (s.tapOnly) return Math.max(s.t0 + (s.zoom ? 0.75 : 0.45), (nx ? nx.t0 : TL[SCENES.indexOf(sc)].dur) - 0.75);
-    return s.t0 + Math.max(s.zoom ? 0.85 : 0.5, (end - s.t0) * 0.6);
+    return s.t0 + Math.max(s.zoom ? 0.7 : 0.5, (end - s.t0) * 0.5);
   }
   // એક ભાગ, સમય lt (ભાગની શરૂઆતથી)
   function drawPhoneScene(ctx, sc, lt, boxes) {
