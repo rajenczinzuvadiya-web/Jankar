@@ -33,7 +33,8 @@ await page.goto(U, { waitUntil: 'networkidle' });
 await page.evaluate(() => {
   localStorage.setItem('gj:theme', '"light"');
   localStorage.setItem('gj:seen', '[]');
-  localStorage.setItem('gj:profile', JSON.stringify({ categories: ['mata', 'samanya'], age: '', district: 'રાજકોટ' }));
+  // "તમે કોણ છો" ખાલી: યાદીમાં "તમારા માટે" લેબલ ન આવે (યુઝર 16/12/26)
+  localStorage.setItem('gj:profile', JSON.stringify({ categories: [], age: '', district: '' }));
 });
 
 const HIDE = '.fab,.totop,.install-bar{display:none!important}';
@@ -106,6 +107,7 @@ for (let k = 0; k < info.event.tasks.length; k++) {
 fail += await open('#/events');
 info.list = await chrome('list');
 info.list.card = (await rect(`a[href="#/event/${ID}"]`))[0];
+if (await page.locator('.thb-mine').count()) { console.log('FAIL: યાદીમાં "તમારા માટે" લેબલ છે'); fail++; }
 info.list.title = (await rect('main h1'))[0];
 info.list.pages = [{ file: 'list-0.png', h: await full('list-0.png') }];
 
