@@ -94,6 +94,8 @@ Object.assign(info.event, {
   pages: [],
   picBroken: await page.evaluate(() => { const i = document.querySelector('.detail-head .hero img'); return !i || !i.naturalWidth; }),
 });
+info.event.taskHref = await page.evaluate(() => { const a = document.querySelector('.ev-tasks a.ev-body'); return a && a.getAttribute('href'); });
+info.event.helpHref = await page.evaluate(() => { const a = document.querySelector('.ev-helps a.ev-help'); return a && a.getAttribute('href'); });
 info.event.pages.push({ file: 'event-0.png', h: await full('event-0.png') });
 // ☐ એક પછી એક ✓ (એપ જેમ જ ટેપ)
 for (let k = 0; k < info.event.tasks.length; k++) {
@@ -110,6 +112,20 @@ info.list.card = (await rect(`a[href="#/event/${ID}"]`))[0];
 if (await page.locator('.thb-mine').count()) { console.log('FAIL: યાદીમાં "તમારા માટે" લેબલ છે'); fail++; }
 info.list.title = (await rect('main h1'))[0];
 info.list.pages = [{ file: 'list-0.png', h: await full('list-0.png') }];
+
+// 2b) પ્રસંગમાંથી ખૂલતાં પેજ: પહેલું કામ (દસ્તાવેજ) અને પહેલી સહાય (યોજના) — "વિગત અને પુરાવા" / "કોને મળે, લાભ અને પુરાવા"
+for (const [key, href] of [['doc', info.event.taskHref], ['scheme', info.event.helpHref]]) {
+  if (!href) continue;
+  fail += await open(href);
+  info[key] = await chrome(key);
+  Object.assign(info[key], {
+    href, pic: (await rect('.detail-head .hero'))[0], h1: (await rect('.detail-head h1'))[0], lead: (await rect('.detail-head .lead'))[0],
+    related: (await rect('.related'))[0], facts: await rect('.facts-main .fact'), small: await rect('.facts-small .fact'),
+    kendra: (await rect('main .kstrip'))[0],
+    docsCard: (await rect('.docs-card'))[0], docsHead: (await rect('.docs-card .box-title'))[0], docs: await rect('.docs-card li'),
+  });
+  info[key].pages = [{ file: `${key}-0.png`, h: await full(`${key}-0.png`) }];
+}
 
 // 3) હોમ (એપ ખૂલે પછીનું પેજ)
 fail += await open('#/');
