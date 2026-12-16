@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
-import { openReel } from './lib.mjs';
+import { openFromEnv } from './lib.mjs';
 
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(DIR, 'out');
@@ -17,7 +17,7 @@ execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', mix, '-af',
   '-ar', '48000', norm]);
 
 // 2) વીડિયો
-const { browser, page, errors } = await openReel();
+const { browser, page, errors } = await openFromEnv();
 await page.evaluate(s => window.REEL.setTimeline(s), tl.scenes);
 const video = path.join(OUT, 'video.mp4');
 const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
