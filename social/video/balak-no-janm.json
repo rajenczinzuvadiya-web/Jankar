@@ -1,0 +1,286 @@
+{
+ "id": "balak-no-janm",
+ "note": "દરેક ભાગ: say = મોટું લખાણ (*મહત્વનો શબ્દ*), steps = ફોનમાં શું બતાવવું. page: splash (એપ ખૂલે) | home | list | event (પાછલા પગલાનું જ, ન લખો તો). focus: pic | title | task:N | help:N | tasksHead | tile (હોમમાં જીવનના પ્રસંગ) | card (યાદીમાં આ પ્રસંગ) | tab (નીચે પ્રસંગ ટેબ). tick = આ પગલે કેટલા ☐ ✓ (એપ જેમ ટેપ). tap = ત્યાં ટચ (tapXY = ક્યાં, 0–1) (પછીનું પગલું = નવું પેજ). zoom = એ ભાગ મોટો બહાર આવે. still = યુઝરને બતાવવાના ફોટાનું પગલું, stillTick = ટચ પછીનો ફોટો. લખાણ ફક્ત એપના 'બાળકનો જન્મ' પ્રસંગ અને એપનાં નામ / બટનમાંથી.",
+ "scenes": [
+  {
+   "bg": "navy",
+   "say": "*બાળકનો જન્મ* — પહેલા વર્ષમાં કરવાનાં કામ",
+   "steps": [
+    {
+     "page": "splash"
+    },
+    {
+     "page": "home"
+    }
+   ],
+   "still": 0,
+   "voice": {
+    "segs": 3,
+    "words": [
+     7,
+     0,
+     0
+    ],
+    "at": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "bg": "royal",
+   "say": "*જીવનના પ્રસંગ* પર ટેપ કરો",
+   "steps": [
+    {
+     "page": "home",
+     "focus": "tile",
+     "zoom": true,
+     "tap": true,
+     "tapXY": [
+      0.9,
+      0.55
+     ]
+    }
+   ],
+   "still": 0,
+   "stillTick": true,
+   "voice": {
+    "segs": 1,
+    "words": [
+     5
+    ],
+    "at": [
+     0
+    ]
+   }
+  },
+  {
+   "bg": "white",
+   "say": "*બાળકનો જન્મ* પર ટેપ કરો",
+   "steps": [
+    {
+     "page": "list",
+     "focus": "card",
+     "zoom": true,
+     "tap": true,
+     "tapXY": [
+      0.7,
+      0.4
+     ]
+    },
+    {
+     "page": "event",
+     "focus": "pic",
+     "view": 0
+    }
+   ],
+   "still": 0,
+   "stillTick": true,
+   "voice": {
+    "segs": 2,
+    "words": [
+     0,
+     5
+    ],
+    "at": [
+     0,
+     "end"
+    ],
+    "tail": 0.9
+   }
+  },
+  {
+   "bg": "navy",
+   "say": "જન્મના *21 દિવસમાં* નોંધણી — મફત",
+   "steps": [
+    {
+     "focus": "task:0",
+     "zoom": true,
+     "tick": 1
+    },
+    {
+     "focus": "task:1",
+     "zoom": true,
+     "tick": 2
+    }
+   ],
+   "still": 0,
+   "stillTick": true,
+   "voice": {
+    "segs": 4,
+    "words": [
+     4,
+     2,
+     0,
+     0
+    ],
+    "at": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "bg": "light",
+   "say": "*બાળ આધાર*: 5 અને 15 વર્ષે આંગળાંની છાપ ફરી આપવી",
+   "steps": [
+    {
+     "focus": "task:2",
+     "zoom": true,
+     "tick": 3
+    }
+   ],
+   "still": 0,
+   "voice": {
+    "segs": 3,
+    "words": [
+     2,
+     8,
+     0
+    ],
+    "at": [
+     0
+    ]
+   }
+  },
+  {
+   "bg": "royal",
+   "say": "*રેશનકાર્ડમાં* નામ, *મમતા કાર્ડમાં* રસીની નોંધ",
+   "steps": [
+    {
+     "focus": "task:3",
+     "zoom": true,
+     "tick": 4
+    },
+    {
+     "focus": "task:4",
+     "zoom": true,
+     "tick": 5
+    }
+   ],
+   "still": 1,
+   "voice": {
+    "segs": 3,
+    "words": [
+     2,
+     4,
+     0
+    ],
+    "at": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "bg": "kesari",
+   "say": "થઈ જાય એટલે *☐ પર ટેપ* કરો",
+   "steps": [
+    {
+     "focus": "tasksHead",
+     "zoom": true
+    },
+    {
+     "focus": "task:5",
+     "zoom": true,
+     "tick": 6
+    },
+    {
+     "focus": "tasksHead",
+     "zoom": true
+    }
+   ],
+   "still": 2,
+   "voice": {
+    "segs": 2,
+    "words": [
+     3,
+     4
+    ],
+    "at": [
+     0,
+     1,
+     "end+0.9"
+    ],
+    "tail": 1.6
+   }
+  },
+  {
+   "bg": "white",
+   "say": "દીકરી હોય તો *વ્હાલી દીકરી* અને સુકન્યા સમૃદ્ધિ",
+   "steps": [
+    {
+     "focus": "help:0",
+     "zoom": true
+    },
+    {
+     "focus": "help:1",
+     "zoom": true
+    }
+   ],
+   "still": 0,
+   "voice": {
+    "segs": 2,
+    "words": [
+     3,
+     5
+    ],
+    "at": [
+     0,
+     1.42
+    ]
+   }
+  },
+  {
+   "bg": "green",
+   "say": "માતા માટે *માતૃ વંદના*, આયુષ્માન કાર્ડમાં બાળકનું નામ",
+   "steps": [
+    {
+     "focus": "help:2",
+     "zoom": true
+    },
+    {
+     "focus": "help:3",
+     "zoom": true
+    }
+   ],
+   "still": 0,
+   "voice": {
+    "segs": 3,
+    "words": [
+     2,
+     2,
+     4
+    ],
+    "at": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "bg": "navy",
+   "say": "*જાણકાર* એપ → જીવનના પ્રસંગ",
+   "steps": [
+    {
+     "page": "splash",
+     "frame": -1
+    }
+   ],
+   "still": 0,
+   "cta": true,
+   "voice": {
+    "segs": 2,
+    "words": [
+     2,
+     3
+    ],
+    "at": [
+     0
+    ],
+    "tail": 1.8
+   }
+  }
+ ],
+ "voiceNote": "voice = ઇલેવન લેબ્સના અવાજ (16/12/26, Bunty, eleven v4, 44 સે.) પ્રમાણે: segs = ટુકડા (વિરામથી), words = દરેક ટુકડે મોટા લખાણના શબ્દ, at = પગલું ક્યારે (1.42 = બીજા ટુકડાનો 42%; end = અવાજ પછી). નવો અવાજ = આ ફરી ગોઠવવું."
+}
