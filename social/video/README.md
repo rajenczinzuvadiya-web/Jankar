@@ -8,7 +8,8 @@
 3. યુઝર ઇલેવન લેબ્સ (Eleven v3 / v4) માંથી **આખી** એક MP3 આપે.
 4. મ્યુઝિક વગર વિડિઓ (યુઝર ઇન્સ્ટાગ્રામમાંથી ઉમેરે): પ્રસંગ રીલ માટે `build_voice.py` (`build_audio.py` = ફક્ત જૂનો ટેસ્ટ, music સાથે).
 
-## પ્રસંગ રીલ (એપના સાચા screenshot) — પહેલો: "બાળકનો જન્મ" (16/12/26)
+## પ્રસંગ રીલ (એપના સાચા screenshot) — "બાળકનો જન્મ" અને "જીવનના પ્રસંગ" સમજાવતો (16/12/26)
+`jivan-na-prasang.json` માં `"shots": "balak-no-janm"` = એ જ screenshot; વધારાનાં page `doc` (પહેલું કામ) અને `scheme` (પહેલી સહાય).
 1. `node shots.mjs balak-no-janm` → `out/shots/<id>/`: એપ ખૂલે (splash, 1/12 સે.), હોમ, જીવનના પ્રસંગ, પ્રસંગનું પેજ (☐ 0…6 ✓), ઉપરની પટ્ટી / ટેબ અલગ + દરેક કામ / સહાય / બટનની જગ્યા (`shots.json`).
    network જોઈએ: ફોટા Digital Hub ના supabase પર → ચેટનું environment **"KruPa Jankar"** (ત્યાં supabase + Digital Hub ખુલ્લાં). ફોટો ન ખૂલે તો FAIL.
 2. `<id>.json` — દરેક ભાગ: મોટું લખાણ (`say`) + ફોનમાં પગલાં (`page`, `focus`, `zoom`, `tap`, `tick`); વિગત ફાઇલની `note` માં. લખાણ ફક્ત એ પ્રસંગ અને એપનાં નામ / બટનમાંથી.
