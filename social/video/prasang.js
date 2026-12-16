@@ -12,7 +12,7 @@
   const F = 'HV';
   const S = window.SHOT, CONF = window.CONF;
   const E = S.info.event, DPR = S.info.dpr, VW = S.info.vw;
-  const PG = { event: E, list: S.info.list, home: S.info.home };
+  const PG = { event: E, list: S.info.list, home: S.info.home, doc: S.info.doc, scheme: S.info.scheme };
   // રંગ: [પાછળ, લખાણ, મહત્વનો શબ્દ]
   const BG = {
     navy: [C.navy, C.white, C.sun], royal: [C.royal, C.white, C.sun], white: [C.white, C.navy, C.kesari],
@@ -50,13 +50,15 @@
     if (p[0] === 'tab') return { tab: true, x: P.tabEvents.x, y: P.tabEvents.y, w: P.tabEvents.w, h: P.tabEvents.h };
     if (p[0] === 'tile') return S.info.home.tile;
     if (p[0] === 'card') return S.info.list.card;
-    if (p[0] === 'task') return E.tasks[k];
-    if (p[0] === 'help') return E.helps[k];
-    if (p[0] === 'title') { const u = union(E.h1, E.lead); return { x: u.x - 10, y: u.y - 8, w: u.w + 20, h: u.h + 16 }; }
-    if (p[0] === 'pic') return E.pic;
-    if (p[0] === 'tasksHead') return E.tasksHead;
+    if (p[0] === 'title') { const u = union(P.h1, P.lead); return { x: u.x - 10, y: u.y - 8, w: u.w + 20, h: u.h + 16 }; }
     if (p[0] === 'prog') return (E.pages[state] && E.pages[state].progRect) || E.prog;
-    throw new Error('focus? ' + name);
+    // દસ્તાવેજ / યોજના: "કયા પુરાવા જોઈએ" મથાળું + પહેલા 4 પુરાવા (docs:N = N પુરાવા)
+    if (p[0] === 'docs') { const n = Math.min(p[1] ? k : 4, P.docs.length); const u = union(P.docsHead, P.docs[n - 1]); return { x: P.docsCard.x, y: P.docsCard.y, w: P.docsCard.w, h: u.y + u.h - P.docsCard.y + 14 }; }
+    const AL = { task: 'tasks', help: 'helps', fact: 'facts' };
+    const v = P[AL[p[0]] || p[0]];
+    const r = Array.isArray(v) ? v[k] : v;
+    if (!r) throw new Error('focus? ' + name + ' (' + page + ')');
+    return r;
   }
   const pageH = function (page) { return (PG[page] || E).pages[0].h; };
 
@@ -91,7 +93,8 @@
       const r = target(s.focus, s.tick !== undefined ? s.tick : st, page);
       const visH = (H - (sc.ph.top + 14)) / sc.ph.s;               // દેખાતો ભાગ (CSS px)
       const vis = Math.min(sc.ph.vh, visH);
-      const v = s.view !== undefined ? s.view : !r || r.tab ? 0 : clamp(r.y - Math.min(230, vis * 0.33), 0, pageH(page) - sc.ph.vh);
+      const maxV = pageH(page) - sc.ph.vh;
+      const v = s.view === 'end' ? maxV : s.view !== undefined ? s.view : !r || r.tab ? 0 : clamp(r.y - Math.min(230, vis * 0.33), 0, maxV);
       const o = { page: page, frame: s.frame, focus: s.focus, rect: r, view: v, zoom: !!s.zoom, tapOnly: !!s.tap, tapXY: s.tapXY || [0.5, 0.5], from: st, tick: s.tick !== undefined ? s.tick : st };
       if (s.tick !== undefined) st = s.tick;
       return o;
@@ -121,7 +124,7 @@
       });
     });
   }
-  setTimeline(SCENES.map((s, i) => ({ start: i * 5, dur: 5, vs: i * 5 + 0.3, ve: i * 5 + 1.2 })));
+  setTimeline(SCENES.map((s, i) => ({ start: i * 5, dur: 5, vs: i * 5 + 0.2, ve: i * 5 + 0.8 })));
 
   // ---------- મોટું લખાણ ----------
   function layoutHead(ctx, sc) {
@@ -270,7 +273,7 @@
     const newPage = prv && prv.page !== cur.page;
     // સ્ક્રોલ: પાછલા પગલાથી આ પગલા સુધી (એ જ પેજમાં)
     let view = cur.view;
-    if (prv && !newPage) view = lerp(prv.view, cur.view, eInOut(clamp((lt - (cur.t0 - 0.35)) / 0.6)));
+    if (prv && !newPage) view = lerp(prv.view, cur.view, eInOut(clamp((lt - (cur.t0 - 0.35)) / clamp(Math.abs(cur.view - prv.view) / 700, 0.6, 1.5))));
     // ☐ ✓: દરેક પગલે ટચ (callout આવ્યા પછી), પછી નવો screenshot
     const tapAt = function (s) { return tapTime(sc, s); };
     let state = sc.state0, prev = sc.state0, mixP = 1;
@@ -322,7 +325,7 @@
       const zout = next ? clamp((lt - (next.t0 - 0.38)) / 0.25) : 0;
       const p = zin * (1 - eOut(zout));
       if (p > 0.001) {
-        const sz = Math.min(ZW / src.w, 4.0);
+        const sz = Math.min(ZW / src.w, 4.0, 760 / src.h);
         const cw = src.w * sz, ch = src.h * sz;
         const cy = clamp(fr.y + fr.h / 2, 760 + ch / 2, SAFE.b - 10 - ch / 2);
         const tx = 540 - cw / 2, ty = cy - ch / 2;

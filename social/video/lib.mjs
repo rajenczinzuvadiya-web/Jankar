@@ -50,10 +50,10 @@ export function checkBoxes(boxes, safe) {
 export function openFromEnv() {
   const id = process.env.REEL;
   if (!id) return openReel();
-  const shotDir = path.join(DIR, 'out/shots', id);
-  const info = JSON.parse(fs.readFileSync(path.join(shotDir, 'shots.json'), 'utf8'));
   const conf = JSON.parse(fs.readFileSync(path.join(DIR, id + '.json'), 'utf8'));
-  const names = [...['event', 'list', 'home'].flatMap((k) => [k + '-top', k + '-tabs', ...info[k].pages.map((p) => p.file.replace('.png', ''))]),
+  const shotDir = path.join(DIR, 'out/shots', conf.shots || id); // conf.shots = બીજા રીલના screenshot વાપરવા
+  const info = JSON.parse(fs.readFileSync(path.join(shotDir, 'shots.json'), 'utf8'));
+  const names = [...['event', 'list', 'home', 'doc', 'scheme'].filter((k) => info[k]).flatMap((k) => [k + '-top', k + '-tabs', ...info[k].pages.map((p) => p.file.replace('.png', ''))]),
     ...info.splash.frames.map((f) => f.replace('.png', ''))];
   return openReel({
     script: 'prasang.js',

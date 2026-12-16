@@ -1,0 +1,27 @@
+{
+ "id": "jivan-na-prasang",
+ "shots": "balak-no-janm",
+ "note": "જીવનના પ્રસંગ શું છે એ સમજાવતો રીલ, ઉદાહરણ 'બાળકનો જન્મ' (screenshot: out/shots/balak-no-janm). રીત balak-no-janm.json ની note જેવી; વધારે page: doc (પહેલું કામ = જન્મનો દાખલો), scheme (પહેલી સહાય = વ્હાલી દીકરી). focus: fact:N (કોણ / લાભ), small:N (ફી / માન્યતા), docs (કયા પુરાવા જોઈએ + 4), helpsHead, tasksBox. view: 'end' = પેજનો છેડો. લખાણ એપનાં મથાળાં / બટન / આ પ્રસંગમાંથી.",
+ "scenes": [
+  {"bg": "navy", "say": "*શું કઢાવવું* અને કઈ *સહાય* મળી શકે?",
+   "steps": [{"page": "splash"}, {"page": "home"}, {"page": "home", "focus": "tile", "zoom": true, "tap": true, "tapXY": [0.9, 0.55]}], "still": 2},
+  {"bg": "royal", "say": "લગ્ન, નવું ઘર, ખેડૂત… *13 પ્રસંગ*",
+   "steps": [{"page": "list", "view": 0}, {"page": "list", "view": "end"}, {"page": "list", "view": 0, "focus": "card"}], "still": 1},
+  {"bg": "white", "say": "ઉદાહરણ: *બાળકનો જન્મ*",
+   "steps": [{"page": "list", "focus": "card", "zoom": true, "tap": true, "tapXY": [0.7, 0.4]}, {"page": "event", "focus": "pic", "view": 0}, {"page": "event", "focus": "title", "view": 0, "zoom": true}], "still": 2},
+  {"bg": "kesari", "say": "*કરવાનાં કામ* / દસ્તાવેજ",
+   "steps": [{"focus": "tasksHead", "zoom": true}, {"focus": "tasksBox", "view": 470}], "still": 0},
+  {"bg": "light", "say": "*વિગત અને પુરાવા* પર ટેપ કરો",
+   "steps": [{"focus": "task:0", "zoom": true, "tap": true, "tapXY": [0.42, 0.8]}, {"page": "doc", "focus": "pic", "view": 0}], "still": 0, "stillTick": true},
+  {"bg": "royal", "say": "કોણ કઢાવી શકે, ફી, *કયા પુરાવા જોઈએ*",
+   "steps": [{"page": "doc", "focus": "fact:0", "zoom": true}, {"focus": "small:0", "zoom": true}, {"focus": "docs", "zoom": true}], "still": 2},
+  {"bg": "white", "say": "થઈ જાય એટલે *☐ પર ટેપ* કરો",
+   "steps": [{"page": "event", "focus": "task:0", "zoom": true, "tick": 1}, {"focus": "task:1", "tick": 2}, {"focus": "tasksHead", "zoom": true}], "still": 0, "stillTick": true},
+  {"bg": "green", "say": "*મળી શકે એવી સહાય*",
+   "steps": [{"focus": "helpsHead", "zoom": true}, {"focus": "help:0", "zoom": true, "tap": true}, {"page": "scheme", "focus": "pic", "view": 0}], "still": 0},
+  {"bg": "kesari", "say": "*કોને મળે*, *લાભ* અને *પુરાવા*",
+   "steps": [{"page": "scheme", "focus": "fact:0", "zoom": true}, {"focus": "fact:1", "zoom": true}, {"focus": "docs", "zoom": true}], "still": 1},
+  {"bg": "navy", "say": "*જાણકાર* એપ → જીવનના પ્રસંગ", "cta": true,
+   "steps": [{"page": "splash", "frame": -1}], "still": 0}
+ ]
+}
