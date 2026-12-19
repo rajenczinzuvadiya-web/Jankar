@@ -20,7 +20,7 @@ Google નો નિયમ: અરજી તપાસ્યાના દિવ�
 2. નવા 4–6 ઓળખીતા શોધો: Android ફોન + એ ફોનમાં Play Store જે Gmail થી ચાલે એ Gmail.
 3. Play Console → ડાબે "Test and release" → "Testing" → "Closed testing" → "Alpha" → "Testers" ટૅબ → "Jankar testers" ની બાજુમાં ✏️ → નવાં Gmail પેસ્ટ → "Save changes".
 4. એ જ પેજ પર નીચે "Join on Android" → "Copy link" → નવા લોકોને `store/README.md` પગલું 6-C નો મેસેજ.
-5. તમારી પોતાની નોંધમાં (ફોનમાં, repo માં નહીં) યાદી: નામ | ફોનમાં Play Store વાળી એપ ✓ | Update ✓.
+5. નોંધ claude.ai ના **"જાણકાર ટેસ્ટર યાદી"** પેજમાં (ફક્ત તમે જોઈ શકો, repo માં નહીં): ટેસ્ટર, ઇન્સ્ટોલની તારીખ, રોજ "☐ આજે ખોલી" પર ટચ, Update ✓, સૂચન. ઉપર આજનો વોટ્સએપ મેસેજ કૉપી કરવાનું બટન.
    ખાતરી માટે દરેક પાસેથી Play Store ના જાણકાર પેજનો સ્ક્રીનશૉટ મંગાવો (દિવસ 1 નો મેસેજ).
 
 ## પગલું 2 (20–21/12): Play Store પર વર્ઝન 2
