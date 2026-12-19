@@ -3,7 +3,10 @@
 ## 19/12/26 — Closed testing પૂરું ✓, Production ની અરજીના જવાબ — `store/production-apply.md`
 - યુઝરનો screenshot: Dashboard માં ત્રણેય ✓ (closed release, 12+ ટેસ્ટર opted in, 14 દિવસ) → "Apply for production" ચાલુ.
 - `store/production-apply.md`: ફોર્મના 3 ભાગના સવાલ + અંગ્રેજી જવાબ (દરેક 300 અક્ષરની અંદર), પસંદગી: ટેસ્ટર મળવા "Easy", પહેલા વર્ષે "10K – 100K". જવાબ ફક્ત PROGRESS માં નોંધાયેલી સાચી વાતો પરથી (19 ટેસ્ટર, URL પટ્ટી, ગોળ લોગો, જૂના ફોનમાં ખાલી સ્ક્રીન, ઇમરજન્સી નંબર, શોધનું પરિણામ, સેન્ટર ફોર્મ, મેનુ). મંજૂરી પછી Production → "Add from library" નાં પગલાં પણ ત્યાં.
-- Google નું help પેજ cloud માંથી ન ખૂલ્યું: સવાલ જાણીતા ફોર્મ પ્રમાણે; ફોર્મમાં કોઈ સવાલ અલગ હોય તો યુઝર screenshot મોકલે.
+- Google નું help પેજ cloud માંથી ન ખૂલ્યું: યુઝરના screenshot થી ફોર્મ સરખાવ્યું (દરેક ખાનું 300 અક્ષર), ભાગ 1 ના જવાબ સુધાર્યા. ✓ અરજી મોકલી 19/12/26 સવારે 7:04 (Google: 7 દિવસ સુધી).
+- Google ના નવા નિયમ (19/12/26 તપાસ): નવી એપ = Android 16 (API 36) જોઈએ — Closed testing સ્વીકારાયું એટલે મોટે ભાગે ✓, યુઝર App bundle explorer માં "Target SDK" જુએ. Trader status જાહેર કરવું 01/02/27 સુધીમાં (નહીં તો અપડેટ બંધ / એપ દૂર). Contacts / Location ના નવા નિયમ: આપણે એ પરવાનગી નથી માગતા (Location delegation ✗) ✓. ડેવલપર ચકાસણી (Sep 2026) ફક્ત Brazil, Indonesia, Singapore, Thailand; Play ની ઓળખ ચકાસણી થઈ ગઈ છે ✓.
+- એપ તપાસ: Playwright 19 પેજ × 360 / 1366 / 1920 + નેટ વગર + manifest — 59 / 59 PASS (આડું સ્ક્રોલ 0, JS ભૂલ 0). `check-data` 0 ભૂલ, `check-js` ✓, assetlinks માં 3 ચાવી ✓. લાઇવ સાઇટ cloud માંથી ખૂલતી નથી (main = લાઇવ).
+- Data safety માં 9 ✓ હોવાં જોઈએ (GA ચાલુ, આંકડા, સેન્ટર ફોર્મ): Name, Phone number, Other user-generated content, Crash logs, Device or other IDs, App interactions, In-app search history, Photos, Approximate location. 05/12 નું "In-app search history" યુઝરે ઉમેર્યું કે નહીં તે ખાતરી બાકી.
 
 ## 16/12/26 (3) — "જીવનના પ્રસંગ" સમજાવતો રીલ (ઉદાહરણ: બાળકનો જન્મ) — `social/video/jivan-na-prasang.*`
 - યુઝર: જીવનના પ્રસંગ કેવી રીતે કામ આવે (પ્રસંગ આવે ત્યારે શું કરવું, કયા દસ્તાવેજ કઢાવવા, કઈ યોજના મળી શકે), બાળકનો જન્મનો ઉપયોગ કરીને. ફોટા → હા → સ્ક્રિપ્ટ (એક લાઇન) → અવાજ → વિડિઓ.
@@ -579,6 +582,8 @@
 15. **વોટ્સએપ ચેનલ + ગ્રુપ (15/12/26):** `social/whatsapp/README.md` પ્રમાણે: ચેનલ અને ગ્રુપનું વર્ણન ચોંટાડો, ગ્રુપમાં "Send new messages" અને "Edit group settings" બંધ (ફક્ત તમે મેસેજ કરો), પહેલો મેસેજ પિન. પછી README ના ક્રમ પ્રમાણે રોજ એક ફોટો + લખાણ ચેનલમાં, અને ચેનલની પોસ્ટ ગ્રુપમાં Forward. `06-jodao.png` (QR) સ્ટેટસમાં અને દુકાને પ્રિન્ટ કરી લગાવી શકાય.
 
 16. **"બાળકનો જન્મ" રીલ (16/12/26):** ચેટમાં મોકલેલો વિડિઓ ફોનમાં સેવ → ઇન્સ્ટાગ્રામ → + → Reel → વિડિઓ પસંદ → "Audio" માંથી હળવું મ્યુઝિક (અવાજ ધીમો ન થાય એટલું) → Share. એ જ વિડિઓ વોટ્સએપ ચેનલ / સ્ટેટસમાં.
+
+18. **Play Console (19/12/26):** (a) Data safety માં 9 ✓ (`store/listing.md`), ખાસ "In-app search history". (b) "Test and release" → "App bundle explorer" → Target SDK 36 છે? screenshot Claude ને. (c) Trader status 01/02/27 પહેલાં (Trader કહો તો સરનામું / ફોન Play Store પર દેખાઈ શકે; Claude સાથે નક્કી કરવું).
 
 17. **"જીવનના પ્રસંગ" રીલ (16/12/26):** 16 ની જેમ જ ઇન્સ્ટાગ્રામ + વોટ્સએપ ચેનલ / સ્ટેટસમાં (60 સે.ની અંદર). સૂચન: પહેલાં આ (સમજાવે છે), 2-3 દિવસ પછી "બાળકનો જન્મ".
 
