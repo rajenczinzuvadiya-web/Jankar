@@ -1,7 +1,7 @@
 # Production માટે અરજી (19/12/26)
 
 Closed testing પૂરું ✓ (12+ ટેસ્ટર × 14 દિવસ). હવે Dashboard → "Apply for production".
-ફોર્મ અંગ્રેજીમાં છે, એટલે જવાબ પણ અંગ્રેજીમાં. દરેક જવાબ 300 અક્ષરની અંદર છે.
+ફોર્મ અંગ્રેજીમાં છે, એટલે જવાબ પણ અંગ્રેજીમાં. દરેક ખાનામાં વધુમાં વધુ 300 અક્ષર (યુઝરના screenshot થી ખાતરી); દરેક જવાબ તેની અંદર છે.
 કોઈ વાત તમારા ટેસ્ટ કરતાં અલગ હોય તો Claude ને કહો, જવાબ બદલી આપશે.
 
 ## ક્લિક-બાય-ક્લિક
@@ -11,21 +11,21 @@ Closed testing પૂરું ✓ (12+ ટેસ્ટર × 14 દિવસ). 
 
 ## ભાગ 1: About your closed test
 
+**How did you recruit users for your closed test?** (પહેલો સવાલ)
+```
+We asked friends, family and local contacts on WhatsApp; no paid testing provider. We sent the opt-in link with simple steps in Gujarati and helped them install. 19 testers joined; 12 had opted in by day 2.
+```
+
 **How easy was it to recruit testers for your app?** → પસંદ કરો: **Easy**
 
 **Describe the engagement you received from testers during your closed test**
 ```
-19 testers joined, each on their own Android phone in Gujarat. For 14 days they used Jankar in daily life: searching schemes, checking proof lists for certificates, life-event checklists, emergency numbers and the Jankar Sathi help chat. They sent us screenshots of problems.
+19 testers used Jankar on their own phones for 14 days and tried the main features: scheme search, certificate proof lists, life-event checklists, emergency numbers, centres and Jankar Sathi chat. Usage matched real users: short visits to look up one scheme or document when needed.
 ```
 
 **Provide a summary of the feedback that you received from testers. Include how you collected the feedback.**
 ```
 Collected on WhatsApp (messages, screenshots, videos), the in-app suggestion button and our error log. Main points: a browser bar at the top, a square logo on the start screen, blank screen on older phones, emergency numbers hard to use, search results hidden lower on the page.
-```
-
-**જો પૂછે: How did you recruit testers?**
-```
-We invited friends, family and local contacts with Android phones on WhatsApp, sent the opt-in link with simple steps in Gujarati and helped them install. 19 testers joined; 12 had opted in by day 2.
 ```
 
 ## ભાગ 2: About your app or game
