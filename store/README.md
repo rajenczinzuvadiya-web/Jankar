@@ -120,8 +120,8 @@ Dashboard માં દરેક કામ પર ક્લિક કરો. જ
 ## પગલું 7: બધા લોકો માટે ચાલુ કરો
 
 1. 14 દિવસ પછી Dashboard માં "Apply for production" દબાવો.
-2. ટેસ્ટ વિશેના પ્રશ્નોના જવાબ ગુજરાતી કે અંગ્રેજીમાં લખો.
-3. મંજૂરી આવે એટલે "Production" → "Create new release" → એ જ `.aab` અપલોડ કરો.
+2. ટેસ્ટ વિશેના પ્રશ્નોના તૈયાર જવાબ (અંગ્રેજી, કોપી-પેસ્ટ): `store/production-apply.md`.
+3. મંજૂરી આવે એટલે "Production" → "Create new release" → "Add from library" → Closed testing વાળું `.aab` (પગલાં `production-apply.md` માં).
 4. Google ની ચકાસણીમાં 2 થી 7 દિવસ લાગે.
 
 ## એપનાં કાર્ડના ફોટા (થંબનેલ) — Play Store ના નિયમ
