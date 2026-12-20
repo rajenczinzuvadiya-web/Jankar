@@ -1,5 +1,9 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 20/12/26 — GitHub Actions storage ભરાયું: નિયમની નોંધ
+- યુઝર: GitHub ઈમેલ "Actions storage 100%". જાણકાર public repo છે એટલે એનું storage અને minutes મફત, અહીં કંઈ અટક્યું નથી. Digital Hub અને Doc Hub નો weekly backup હવે private Release માં (ત્યાંના PR).
+- નવું `docs/github-actions-limits.md` + CLAUDE.md માં એક લીટી: નવું workflow, artifact કે Package પહેલાં યુઝરને પૂછવું. કોડ બદલાયો નથી (version એ જ).
+
 ## 19/12/26 — Closed testing પૂરું ✓, Production ની અરજીના જવાબ — `store/production-apply.md`
 - યુઝરનો screenshot: Dashboard માં ત્રણેય ✓ (closed release, 12+ ટેસ્ટર opted in, 14 દિવસ) → "Apply for production" ચાલુ.
 - `store/production-apply.md`: ફોર્મના 3 ભાગના સવાલ + અંગ્રેજી જવાબ (દરેક 300 અક્ષરની અંદર), પસંદગી: ટેસ્ટર મળવા "Easy", પહેલા વર્ષે "10K – 100K". જવાબ ફક્ત PROGRESS માં નોંધાયેલી સાચી વાતો પરથી (19 ટેસ્ટર, URL પટ્ટી, ગોળ લોગો, જૂના ફોનમાં ખાલી સ્ક્રીન, ઇમરજન્સી નંબર, શોધનું પરિણામ, સેન્ટર ફોર્મ, મેનુ). મંજૂરી પછી Production → "Add from library" નાં પગલાં પણ ત્યાં.
