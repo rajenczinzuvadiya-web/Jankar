@@ -1,5 +1,12 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 20/12/26 (2) — આપણી ત્રણ એપના વિડિઓ માટે નવી સ્કીલ `krupa-apps-video` + ચેનલ સ્કીલમાં 4 સુધારા
+- યુઝર: KruPa Digital Seva ની સ્કીલ ચેનલ માટે છે; જાણકાર, KruPa Digital Hub, Doc Hub માટે અલગ સ્કીલ; ભૂલ હોય તો સુધારો.
+- નવી સ્કીલ `skills/krupa-apps-video/` (zip કરી claude.ai પર મૂકવાની): ફોનનું screen recording → ઇલેવન લેબ્સ સ્ક્રિપ્ટ → 16:9 વિડિઓ + 9:16 રીલ / Short + થંબનેલ + YouTube / Instagram / વોટ્સએપ લખાણ. ચેનલ સ્કીલનું સાબિત મશીન (align, પગલાં, blur, ટચ બોક્સ) એ જ; દેખાવ એપનો: વાદળી #1e2f6b + કેસરી #d9771c, Hind Vadodara, દરેક એપનો લોગો / નામ / લિંક / લીટી (`scripts/brands.py`), શરૂઆતમાં 5 સે. શાંત સૂચના (Doc Hub માં નહીં), અંતમાં લિંક + લાઈક / શેર / સબ્સ્ક્રાઇબ / વોટ્સએપ બટન શબ્દ બોલાય ત્યારે ઉછળે, નીચે પટ્ટી (લોગો, લિંક, @krupadigitalhub). ચેનલ એક: @krupadigitalhub. જાણકારના screenshot વાળા રીલ (`social/video/`) એમ જ.
+- ચેનલ સ્કીલના સુધારા (zip `krupa-digital-seva-video`): (1) લાંબા વાક્યમાં subtitle નો બીજો ભાગ ~1 સે. વહેલો આવતો (ગણતરીમાં જગ્યા ભૂલાતી); (2) હેલ્પલાઇન કોલ સ્લાઇડમાં "PM કિસાન 155261" કાયમ લખાયેલું — હવે `CALL` માં title / number / note / bot / me; (3) થંબનેલનું લીલું ✓ હવે `THUMB['tick']`; (4) Claude Code માં network ની સાચી રીત. રેકોર્ડિંગમાંથી frame ન મળે તો સ્પષ્ટ ભૂલ.
+- ચકાસણી (ખોટો અવાજ + store ના screenshot થી ટેસ્ટ): 3 એપ × stills, આખો 16:9 (76 સે., 1920×1080 30fps H.264 + AAC stereo, -15.3 LUFS) અને રીલ (1080×1920, -14.0 LUFS) બન્યા; ચેનલ સ્કીલ timeline + થંબનેલ ચાલ્યાં. align.py બદલાયું નથી (Hugging Face ફક્ત "KruPa apps" environment માં ખૂલે છે, ત્યાં ચાલશે).
+- વિડિઓ બનાવવાની ચેટ: Claude Code માં environment **"KruPa apps"** પસંદ કરવું (Default માં Hugging Face બંધ).
+
 ## 20/12/26 — GitHub Actions storage ભરાયું: નિયમની નોંધ
 - યુઝર: GitHub ઈમેલ "Actions storage 100%". જાણકાર public repo છે એટલે એનું storage અને minutes મફત, અહીં કંઈ અટક્યું નથી. Digital Hub અને Doc Hub નો weekly backup હવે private Release માં (ત્યાંના PR).
 - નવું `docs/github-actions-limits.md` + CLAUDE.md માં એક લીટી: નવું workflow, artifact કે Package પહેલાં યુઝરને પૂછવું. કોડ બદલાયો નથી (version એ જ).
@@ -590,6 +597,8 @@
 18. **Play Console (19/12/26):** (a) Data safety માં 9 ✓ (`store/listing.md`), ખાસ "In-app search history". (b) "Test and release" → "App bundle explorer" → Target SDK 36 છે? screenshot Claude ને. (c) Trader status 01/02/27 પહેલાં (Trader કહો તો સરનામું / ફોન Play Store પર દેખાઈ શકે; Claude સાથે નક્કી કરવું).
 
 17. **"જીવનના પ્રસંગ" રીલ (16/12/26):** 16 ની જેમ જ ઇન્સ્ટાગ્રામ + વોટ્સએપ ચેનલ / સ્ટેટસમાં (60 સે.ની અંદર). સૂચન: પહેલાં આ (સમજાવે છે), 2-3 દિવસ પછી "બાળકનો જન્મ".
+
+19. **બે સ્કીલ claude.ai પર (20/12/26):** ચેટમાં મોકલેલી બે zip ફાઇલ કમ્પ્યુટરમાં સેવ → claude.ai → Settings (કે Customize) → Skills. (a) જૂની "krupa-digital-seva-video" ખોલી ⋯ → Delete (કે Replace), પછી નવી `krupa-digital-seva-video.zip` Upload. (b) "Upload skill" → `krupa-apps-video.zip`. બંને ચાલુ (toggle on). સ્ક્રીન જુદી દેખાય તો screenshot Claude ને. વિડિઓની ચેટ Claude Code માં environment "KruPa apps" માં શરૂ કરવી.
 
 ## આગળનું કામ (Claude, ક્રમ પ્રમાણે)
 ધ્યેય: રોજ નવું, આપણું લખાણ, ફક્ત સત્તાવાર લિંક, સરળ ગુજરાતી. (ભરતી 24/11/26 એ આખી કાઢી — યુઝર.)
