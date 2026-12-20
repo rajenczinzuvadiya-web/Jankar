@@ -12,8 +12,8 @@ SCRIPT = [
  'જય માતાજી',  # 7
 ]
 AUDIO = [('voice.mp3', 0, 7)]
-LONG = '../yojana'   # the long video's project: recordings, BLUR and TAPS come from its config.py
-# No long video? Remove LONG, put the recording in this folder and add BLUR = [...] and TAPS = [...] here.
+LONG = '../yojana'   # the long video's project: recordings, BLUR, TAPS and ZOOMS (magnifier) come from its config.py
+# No long video? Remove LONG, put the recording in this folder and add BLUR = [...], TAPS = [...] (and ZOOMS = [...]) here.
 HOOK = ('કયા પુરાવા જોઈએ', 'ખબર નથી?')            # big two-line title while the hook plays
 OUTRO = ('આજે જ ખોલો', 'યોજના, સહાય અને દાખલાની માહિતી')   # outro lines (the link pill comes from BRAND)
 # (first sentence, 'hook'|'step'|'outro', step no, label above the phone, pieces (recording, from s, to s))

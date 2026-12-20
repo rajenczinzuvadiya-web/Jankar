@@ -1,7 +1,7 @@
 """YouTube thumbnail 1280x720.  python3 thumbnail.py PROJECT_DIR  -> PROJECT_DIR/out/thumbnail.jpg
 Uses THUMB in config.py; the phone shows THUMB['screen'] with the same privacy blur as the video (no tap box).
 THUMB keys: line1, line2, big, big_suffix (optional), pill, tag, screen=(recording, second), tick (optional, default False)."""
-import sys, os, subprocess
+import sys, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 proj = os.path.abspath(sys.argv[1]); sys.argv = [sys.argv[0], proj, 'timeline']
@@ -29,8 +29,7 @@ def text(img, xy, s, font, fill, stroke=0, sfill=DEEP, shadow=True):
 
 # phone with the app screen (personal details already blurred)
 src, ts = TH['screen']; src = R.P(src)
-raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(ts), '-i', src, '-frames:v', '1', '-vf', f'scale={R.PH_W}:{R.PH_H}:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
-scr = Image.fromarray(R.process_screen(src, ts, np.frombuffer(raw, np.uint8).reshape(R.PH_H, R.PH_W, 3), taps=False))
+scr = Image.fromarray(R.screen(src, ts, R.read_frame(src, ts), taps=False))   # blur at 1080x2400, then made small
 pw, ph = 300, int(300 * scr.size[1] / scr.size[0])
 scr = scr.resize((pw, ph), Image.LANCZOS)
 bw = 12; phone = Image.new('RGBA', (pw + 2 * bw, ph + 2 * bw), (0, 0, 0, 0))

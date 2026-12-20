@@ -87,8 +87,8 @@ that was tried three ways and the video came out of sync twice.
 Copy the recordings and the mp3 into a new folder, copy `templates/config_example.py` to `config.py` and edit:
 `BRAND`; `SCRIPT` (every sentence exactly as given to ElevenLabs, split on `...`); `AUDIO`; `SPOKEN_FROM`, `WELCOME`,
 `OUTRO_FROM`; `OUTRO_TEXT`, `OUTRO_BUTTONS`; `DISPLAY` (subtitles with English words in Latin letters: Login, OTP,
-Submit, Print, KruPa Digital Hub); `TITLE_*`, `TITLE_SCREEN`, `PHASES` (any number, at most 7 steps each), `STEPS`,
-`BLUR`, `TAPS`, `THUMB`. The comments in the example explain each field.
+Submit, Print, KruPa Digital Hub); `TITLE_*`, `TITLE_SCREEN`, `STEPS`,
+`BLUR`, `TAPS`, `ZOOMS` (optional), `THUMB`. The comments in the example explain each field.
 A step with no screen to show (e.g. a list of numbers): draw a 1080x2400 PNG card in the brand font and turn it into a
 clip (`ffmpeg -loop 1 -i card.png -t 8 -r 30 -pix_fmt yuv420p rec_card.mp4`), then use it in `pieces`.
 
@@ -97,12 +97,18 @@ clip (`ffmpeg -loop 1 -i card.png -t 8 -r 30 -pix_fmt yuv420p rec_card.mp4`), th
 (every sentence really there?), `WARNING ... cut off`, MISSING or too fast → ask for the missing part with the exact
 text from where it stops. Optional 4th `AUDIO` field trims a file before a cut-off sentence.
 
-### 3. Steps, pieces, taps, blur (recording pixels, 1080 wide)
+### 3. Steps, pieces, taps, zooms, blur (recording pixels, 1080x2400)
 - Each step starts at its sentence (`part`); `pieces` = parts of the recording for that step; cut waiting (splash,
   loading, typing). Clips play at 0.5-3x to fit the speech; 0.5 s breathing room per step, more if >3x would be needed.
 - Tap boxes: exact moment with `peek.py REC taps strip.jpg t1 t2 ...`; a box shows ~1.5 s before the tap until the tap.
+- **Magnifier (user 20/12/26: "what we show is too small")**: the phone always shows the whole screen, never cropped or
+  zoomed; the part being tapped (every `TAPS` box, from 0.5 s before the tap) appears 2-2.6x bigger in a kesari-edged
+  panel beside it, with a thin line to the place. `ZOOMS = [(REC, from s, to s, box)]` does the same for a part that is
+  talked about but not tapped (an amount, a list of proofs): give the box of just that part. `MAGNIFY = False` turns it
+  off. Keep a zoom 2-5 s and at most one at a time.
 - Blur: names, mobile numbers, Aadhaar, member IDs, balances, faces, a customer's document. Cut out incoming calls and
-  the notification shade instead of blurring. No zoom on recordings (user's rule).
+  the notification shade instead of blurring. The blur is drawn on the full-size recording, strong enough to stay
+  unreadable in the magnifier: check a still where a blurred part is magnified.
 
 ### 4. Look, then render once
 ```
@@ -112,11 +118,15 @@ python3 scripts/render.py PROJECT all FINAL.mp4     # whole video (~3-4 min of w
 python3 scripts/check_sync.py PROJECT out/FINAL.mp4 # what is heard at each subtitle start
 python3 scripts/thumbnail.py PROJECT                # out/thumbnail.jpg
 ```
-Check the stills (blur covers, tap box on the button, no text over the phone) before the full render; check_sync must
-show each subtitle's words being heard. Fix, then send. Order in the video: silent app notice (5 s) → logo, app name,
-its line and the channel while the greeting plays → title slide → step slides (big text with "સ્ટેપ N", phone, step
-list with ✓) → optional helpline call → outro (link pill, buttons popping on their words, "જય માતાજી"). Bottom bar on
-every slide: app logo + name, link, @krupadigitalhub. No music (the user adds it in Instagram if wanted).
+Check the stills (blur covers, tap box on the button, magnifier shows the right part, line ends at it) before the full
+render; check_sync must show each subtitle's words being heard. Fix, then send. Order in the video: silent app notice
+(5 s) → logo, app name, its line and the channel while the greeting plays → title slide → step slides → optional
+helpline call → outro (link pill, buttons popping on their words, "જય માતાજી").
+Step slide (user 20/12/26: show the app big, nothing extra): left, a "સ્ટેપ N / M" pill and the 3 big lines, the
+magnifier under them, the subtitle at the bottom; right, the app screen 450x1000 (almost the whole height). No logo
+header, no step list, no bottom bar there: the bar (app logo + name, link, @krupadigitalhub) is only on the welcome and
+the outro. A step with no tap or zoom shows the big lines in the middle of the left side. No music (the user adds it in
+Instagram if wanted).
 
 ### 5. Deliver
 Send the mp4 and the thumbnail (SendUserFile), then the text:
@@ -133,7 +143,10 @@ New ~50 s script (550-650 characters): hook question first (no greeting), one sh
 `એપ ખોલવાની લિંક ડિસ્ક્રિપ્શનમાં છે... કૃપા ડિજિટલ હબ સબ્સ્ક્રાઇબ કરો... જય માતાજી...`. When the mp3 comes:
 new folder, `templates/short_config_example.py` → `config.py` (`LONG` = the long video's folder, so recordings, blur
 and taps are reused; or no `LONG` and its own `BLUR` / `TAPS`), `scripts/align.py SHORT`, then
-`scripts/short.py SHORT info` → `stills ...` → `all` → `out/short.mp4`. Subtitle chunks are set by hand in `CHUNKS`
+`scripts/short.py SHORT info` → `stills ...` → `all` → `out/short.mp4`. Look: the app screen fills the whole height
+(864x1920, no phone frame); the hook question in a navy card on top; on a step a small "સ્ટેપ N | label" pill over the
+phone's status bar; the magnifier (same `TAPS` / `ZOOMS` / `MAGNIFY`) 1000x520 on the other side of the screen from the
+tapped place; subtitles low (y 1580); logo, app line and link only on the outro. Subtitle chunks are set by hand in `CHUNKS`
 with the spoken word index where each starts. Give a Shorts title with #shorts, a short description, and say to set
 **Related video** (Studio → Content → Shorts → the Short → Related video) to the long video once it is public.
 
