@@ -2,13 +2,16 @@
 python3 short.py SHORT_PROJECT info | stills t1 t2 ... | all   -> SHORT_PROJECT/out/short.mp4
 SHORT_PROJECT/config.py: BRAND, SCRIPT, AUDIO (for align.py), HOOK, SEGS, CHUNKS, and either
   LONG = '../long_project'  (recordings, BLUR and TAPS come from the long video, same privacy blur), or
-  BLUR / TAPS of its own (recording paths relative to this folder) when there is no long video.
+  BLUR / TAPS (and ZOOMS) of its own (recording paths relative to this folder) when there is no long video.
+Look: the app screen fills the whole height (864x1920, no phone frame), a small "સ્ટેપ N" pill on top, the part being
+tapped big in a magnifier on the other side of the screen, subtitles low. Logo, app line and link only on the outro.
 No music: the user adds it in Instagram if wanted."""
 import sys, os, json, math, subprocess, importlib.util
 import numpy as np, cv2
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from look import *
+from screen import REC_W, REC_H, frames, process, small, Magnifier
 
 HERE = os.path.abspath(sys.argv[1])
 def load(path, name):
@@ -22,6 +25,8 @@ else:
 def P(f): return f if os.path.isabs(f) else os.path.join(BASE, f)
 BLUR = [(P(s), a, b, k, box) for s, a, b, k, box in getattr(SRC, 'BLUR', [])]
 TAPS = [(P(s), a, b, box) for s, a, b, box in getattr(SRC, 'TAPS', [])]
+ZOOMS = [(P(s), a, b, box) for s, a, b, box in getattr(SRC, 'ZOOMS', [])]
+MAG = Magnifier(TAPS, ZOOMS, getattr(SC_, 'MAGNIFY', getattr(SRC, 'MAGNIFY', True)))
 
 W, H, FPS = 1080, 1920, 30
 OUT = os.path.join(HERE, 'out'); os.makedirs(OUT, exist_ok=True)
@@ -57,7 +62,7 @@ for i in range(len(TM)):
         SUBS.append((st[j], e, c.rstrip(',')))
 
 # ---------- static layers ----------
-def bg():
+def bg(outro):
     yy, xx = np.mgrid[0:H, 0:W]
     r = np.sqrt(((xx - 700) / W) ** 2 + ((yy - 500) / H) ** 2); k = np.clip(r / 0.9, 0, 1)[..., None]
     im = Image.fromarray((np.array([40, 62, 140]) * (1 - k) + np.array([10, 18, 52]) * k).astype(np.uint8))
@@ -65,35 +70,39 @@ def bg():
     d.arc((560, -380, 1500, 560), 190, 330, fill=KESARI + (200,), width=10)
     d.ellipse((-260, 1500, 380, 2140), fill=KESARI + (26,))
     im = im.convert('RGBA')
-    im.alpha_composite(logo(118), (46, 40))
-    im.alpha_composite(B.wordmark(54), (182, 52))
-    ln = text_img(B.line, fit(B.line, 600, 30, W - 230), KESARI_ON_NAVY, pad=0); im.alpha_composite(ln, (184, 116))
-    t = text_img(B.short_note, fit(B.short_note, 600, 26, W - 80), (170, 182, 215), pad=0)
-    im.alpha_composite(t, ((W - t.size[0]) // 2, 1872))
+    if outro:   # logo, app name and line on top, the short note at the bottom: only on the outro
+        im.alpha_composite(logo(118), (46, 40))
+        im.alpha_composite(B.wordmark(54), (182, 52))
+        ln = text_img(B.line, fit(B.line, 600, 30, W - 230), KESARI_ON_NAVY, pad=0); im.alpha_composite(ln, (184, 116))
+        t = text_img(B.short_note, fit(B.short_note, 600, 26, W - 80), (170, 182, 215), pad=0)
+        im.alpha_composite(t, ((W - t.size[0]) // 2, 1872))
     return np.asarray(im.convert('RGB')).copy()
-BG = bg()
-SW, SH = 540, 1200; SX, SY = (W - SW) // 2, 400
-def phone():
-    bw = 14; im = Image.new('RGBA', (SW + 2 * bw, SH + 2 * bw), (0, 0, 0, 0))
-    ImageDraw.Draw(im).rounded_rectangle((0, 0, im.size[0] - 1, im.size[1] - 1), 52, fill=(14, 18, 30, 255), outline=(90, 100, 135, 255), width=3)
-    sh, p = shadowed(im, r=20, off=(0, 16), alpha=120)
-    return np.asarray(sh), SX - bw - p, SY - bw - p
-PHONE, PX, PY = phone()
-_m = Image.new('L', (SW, SH), 0); ImageDraw.Draw(_m).rounded_rectangle((0, 0, SW - 1, SH - 1), 40, fill=255)
-SCR_A = (np.asarray(_m).astype(np.float32) / 255)[..., None]
-SC = SW / 1080.0
+BG, BG_OUTRO = bg(False), bg(True)
+SW, SH = 864, 1920; SX, SY = (W - SW) // 2, 0        # the app screen: the whole height, no phone frame
+SC = SW / REC_W
+def screen_base():
+    b = BG.copy(); sh = Image.new('RGBA', (SW + 120, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle((60, -40, SW + 59, H + 40), fill=(0, 0, 0, 150))
+    sh = sh.filter(ImageFilter.GaussianBlur(22)); paste(b, sh, SX - 60, 0); return b
+BASE = screen_base()
 
 def hook_layer():
-    im = Image.new('RGBA', (W, 230), (0, 0, 0, 0))
-    a = text_img(SC_.HOOK[0], fit(SC_.HOOK[0], 700, 78, W - 80), WHITE, pad=0); b = text_img(SC_.HOOK[1], fit(SC_.HOOK[1], 700, 92, W - 80), KESARI_ON_NAVY, pad=0)
-    im.alpha_composite(a, ((W - a.size[0]) // 2, 0)); im.alpha_composite(b, ((W - b.size[0]) // 2, 96)); return np.asarray(im)
-HOOK = hook_layer()
+    a = text_img(SC_.HOOK[0], fit(SC_.HOOK[0], 700, 78, W - 140), WHITE, pad=0); b = text_img(SC_.HOOK[1], fit(SC_.HOOK[1], 700, 92, W - 140), KESARI_ON_NAVY, pad=0)
+    w = max(a.size[0], b.size[0]) + 90; h = a.size[1] + b.size[1] + 100
+    card = rrect(w, h, 36, DEEP + (238,)); ImageDraw.Draw(card).rounded_rectangle((0, h - 12, w - 1, h - 1), 6, fill=KESARI)
+    card.alpha_composite(a, ((w - a.size[0]) // 2, 34)); card.alpha_composite(b, ((w - b.size[0]) // 2, 34 + a.size[1] + 22))
+    sh, p = shadowed(card, r=20, off=(0, 10), alpha=120); return np.asarray(sh), p
+HOOK, HOOK_P = hook_layer()
 def step_layer(no, label):
-    pl = pill(f'સ્ટેપ {no}', F(700, 44), WHITE, KESARI, h=78, padx=25)
-    lt = text_img(label, fit(label, 700, 66, W - 120), WHITE, pad=0)
-    im = Image.new('RGBA', (W, 200), (0, 0, 0, 0))
-    im.alpha_composite(pl, ((W - pl.size[0]) // 2, 0)); im.alpha_composite(lt, ((W - lt.size[0]) // 2, 100)); return np.asarray(im)
+    """small pill on top of the screen (over the phone's status bar): kesari "સ્ટેપ N" + the step in white on navy"""
+    st = text_img(f'સ્ટેપ {no}', F(700, 36), WHITE, pad=0); lt = text_img(label, fit(label, 700, 36, W - 140 - st.size[0] - 80), WHITE, pad=0)
+    h = 76; w1 = st.size[0] + 44; w = w1 + lt.size[0] + 44
+    im = rrect(w, h, h // 2, DEEP + (240,)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w1 + h // 2, h - 1), h // 2, fill=KESARI); d.rectangle((w1, 0, w1 + h // 2, h - 1), fill=DEEP + (240,))
+    im.alpha_composite(st, (22, (h - st.size[1]) // 2 + 2)); im.alpha_composite(lt, (w1 + 22, (h - lt.size[1]) // 2 + 2))
+    sh, p = shadowed(im, r=12, off=(0, 6), alpha=110); return np.asarray(sh), p
 STEPL = {s['no']: step_layer(s['no'], s['label']) for s in SEGS if s['kind'] == 'step'}
+SUB_Y = 1580
 _sub = {}
 def sub_img(txt):
     if txt not in _sub:
@@ -106,7 +115,18 @@ def draw_sub(fr, t):
     for a, b, txt in SUBS:
         if a <= t < b:
             im = sub_img(txt); al = min(1, (t - a) / 0.1, (b - t) / 0.1); k = back((t - a) / 0.25)
-            paste(fr, im, (W - im.shape[1]) / 2, 1652 + 12 * (1 - k), al); return
+            paste(fr, im, (W - im.shape[1]) / 2, SUB_Y + 12 * (1 - k), al); return
+
+# magnifier on the other side of the screen from the tapped place, never over the subtitles or the step pill
+MG_W, MG_H = 1000, 520
+MG_X = (W - MG_W) // 2
+MG_TOP, MG_LOW = 130, SUB_Y - 40 - MG_H
+def draw_mag(fr, full, src, ts, sp):
+    f = MAG.at(src, ts)
+    if not f: return
+    box = f[2]; ty = SY + (box[1] + box[3]) / 2 * SC
+    my = MG_LOW if ty < MG_LOW - 60 else MG_TOP
+    MAG.draw(fr, full, src, ts, sp, MG_X, my, MG_W, MG_H, 2.4, SX, SY, SC, f)
 
 def outro_layers():
     L = {'logo': np.asarray(logo(300))}
@@ -121,39 +141,11 @@ def outro_layers():
 OL = outro_layers()
 
 # ---------- phone clips ----------
-def process(src, ts, fr):
-    fr = fr.copy()
-    for s, a, b, kind, box in BLUR:
-        if s != src or not (a <= ts < b): continue
-        if kind == 'rect':
-            x0, y0, x1, y1 = [int(v * SC) for v in box]; roi = fr[y0:y1, x0:x1]
-            if roi.size: fr[y0:y1, x0:x1] = cv2.GaussianBlur(cv2.resize(cv2.resize(roi, (max(1, roi.shape[1] // 10), max(1, roi.shape[0] // 10)), interpolation=cv2.INTER_AREA), (roi.shape[1], roi.shape[0])), (0, 0), 4)
-        else:
-            cx, cy, rx, ry = [int(v * SC) for v in box]
-            x0, y0, x1, y1 = max(cx - rx, 0), max(cy - ry, 0), min(cx + rx, SW), min(cy + ry, SH); roi = fr[y0:y1, x0:x1]
-            bl = cv2.GaussianBlur(cv2.resize(cv2.resize(roi, (max(1, roi.shape[1] // 16), max(1, roi.shape[0] // 16)), interpolation=cv2.INTER_AREA), (roi.shape[1], roi.shape[0])), (0, 0), 5)
-            m = np.zeros(roi.shape[:2], np.uint8); cv2.ellipse(m, (cx - x0, cy - y0), (rx, ry), 0, 0, 360, 255, -1); m = m[..., None] / 255.0
-            fr[y0:y1, x0:x1] = (bl * m + roi * (1 - m)).astype(np.uint8)
-    for s, a, b, box in TAPS:
-        if s != src or not (a <= ts < b): continue
-        x0, y0, x1, y1 = [int(v * SC) for v in box]; g = int(3 * (0.5 + 0.5 * math.sin((ts - a) * 2 * math.pi * 1.6)))
-        ov = fr.copy(); cv2.rectangle(ov, (x0 - 3 - g, y0 - 3 - g), (x1 + 3 + g, y1 + 3 + g), KESARI, -1)
-        fr = cv2.addWeighted(ov, 0.12, fr, 0.88, 0)
-        cv2.rectangle(fr, (x0 - 3 - g, y0 - 3 - g), (x1 + 3 + g, y1 + 3 + g), KESARI, 5, cv2.LINE_AA)
-    return fr
 def clip_frames(seg, n_total):
-    sp = seg['speed']; done = 0; last = None
-    for src, t0, t1 in seg['pieces']:
-        n = int(round((t1 - t0) / sp * FPS))
-        p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{t0:.3f}', '-t', f'{t1 - t0 + 0.2:.3f}', '-i', src, '-vf',
-                              f'setpts=(PTS-STARTPTS)/{sp:.5f},fps={FPS},scale={SW}:{SH}:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
-        for k in range(n):
-            if done >= n_total: break
-            buf = p.stdout.read(SW * SH * 3)
-            if len(buf) == SW * SH * 3: last = (src, t0 + k / FPS * sp, np.frombuffer(buf, np.uint8).reshape(SH, SW, 3))
-            if last is None: raise RuntimeError(f'no frames from {src} at {t0}s - check the piece times')
-            yield last; done += 1
-        p.stdout.close(); p.wait()
+    last = None; done = 0
+    for cur in frames(seg['pieces'], seg['speed'], FPS):
+        if done >= n_total: break
+        last = cur; yield cur; done += 1
     while done < n_total: yield last; done += 1
 
 def render(stills=None):
@@ -169,8 +161,8 @@ def render(stills=None):
             t = i / FPS; lt = t - seg['t0']
             cur = next(gen) if gen else None
             if stills and not any(abs(t - x) < 0.5 / FPS for x in stills): continue
-            fr = BG.copy()
             if seg['kind'] == 'outro':
+                fr = BG_OUTRO.copy()
                 k = back(lt / 0.6); sz = max(1, int(300 * (0.5 + 0.5 * k)))
                 paste(fr, cv2.resize(OL['logo'], (sz, sz), interpolation=cv2.INTER_AREA), (W - sz) / 2, 300 + (300 - sz) / 2, min(1, lt / 0.3))
                 kk = ease((lt - 0.3) / 0.5); paste(fr, OL['t1'], (W - OL['t1'].shape[1]) / 2, 650 + 30 * (1 - kk), kk)
@@ -188,11 +180,15 @@ def render(stills=None):
                     kb = ease((lt - tb - 0.3) / 0.4); paste(fr, OL['handle'], (W - OL['handle'].shape[1]) / 2, 1190, kb)
                 kj = ease((lt - (S(LAST)['start'] - seg['t0'])) / 0.4); paste(fr, OL['jay'], (W - OL['jay'].shape[1]) / 2, 1380, kj)
             else:
-                lay = HOOK if seg['kind'] == 'hook' else STEPL[seg['no']]
-                kk = ease(lt / 0.4); paste(fr, lay, 0, 175 + 30 * (1 - kk), kk)
-                paste(fr, PHONE, PX, PY)
-                src, ts, raw = cur; scr = process(src, ts, raw)
-                reg = fr[SY:SY + SH, SX:SX + SW]; reg[:] = (scr * SCR_A + reg * (1 - SCR_A)).astype(np.uint8)
+                fr = BASE.copy()
+                src, ts, raw = cur; full = process(raw, src, ts, BLUR, TAPS)
+                fr[SY:SY + SH, SX:SX + SW] = small(full, SW, SH)
+                kk = ease(lt / 0.4)
+                if seg['kind'] == 'hook':
+                    im, p_ = HOOK, HOOK_P; paste(fr, im, (W - im.shape[1]) / 2, 150 - p_ + 30 * (1 - kk), kk)
+                else:
+                    draw_mag(fr, full, src, ts, seg['speed'])
+                    im, p_ = STEPL[seg['no']]; paste(fr, im, (W - im.shape[1]) / 2, 14 - p_ + 20 * (1 - kk), kk)
             draw_sub(fr, t)
             a = min(1, (TOTAL - t) / 0.5)
             if a < 1: fr = (fr * a).astype(np.uint8)

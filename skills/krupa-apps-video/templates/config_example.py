@@ -2,7 +2,7 @@
 # Times, boxes and steps below are an EXAMPLE: replace them from the real recording (peek.py).
 # All file names are relative to this project folder.
 BRAND = 'jankar'               # 'jankar' | 'digitalhub' | 'dochub'  (logo, name, link, line: scripts/brands.py)
-REC = 'rec_app.mp4'            # phone screen recording (1080 wide; 1080x2400 normal)
+REC = 'rec_app.mp4'            # phone screen recording, read at 1080x2400 (all boxes below are in those pixels)
 
 # Every sentence of the ElevenLabs script, in order, split on "..." (exact text as given to ElevenLabs).
 SCRIPT = [
@@ -45,17 +45,16 @@ TITLE_BOT = 'કયા પુરાવા જોઈએ?'
 TITLE_PILL = 'જાણકાર એપમાં એક જ જગ્યાએ'
 TITLE_SCREEN = (REC, 2.0)      # recording + second shown on the title slide phone
 
-PHASES = {1: 'યોજનાની માહિતી'}   # any number of phases; at most 7 steps per phase (card height)
 
-# One entry per step: part = sentence index that starts the step, ph = phase, label = right-hand list,
+# One entry per step: part = sentence index that starts the step, label = short name of the step (timeline),
 # big = 3 lines on the left (middle line kesari), pieces = (recording, from s, to s) played on the phone,
 # chapter = optional YouTube chapter title starting at this step.
 STEPS = [
- dict(part=4, chapter='એપ ખોલો', ph=1, label='જાણકાર ખોલો', big=['સૌથી પહેલાં', 'જાણકાર એપ', 'ખોલો'], pieces=[(REC, 0.0, 5.5)]),
- dict(part=5, ph=1, label='યોજના પર ટચ', big=['નીચે', 'યોજના', 'પર ટચ કરો'], pieces=[(REC, 5.5, 11.5)]),
- dict(part=6, chapter='યોજના શોધો', ph=1, label='નામથી શોધો', big=['શોધના ખાનામાં', 'યોજનાનું નામ', 'લખો'], pieces=[(REC, 11.5, 17.5)]),
- dict(part=7, chapter='કોને મળે, કેટલી સહાય', ph=1, label='કોને મળે, કેટલી સહાય', big=['યોજના ખોલો,', 'કોને મળે', 'કેટલી સહાય'], pieces=[(REC, 17.5, 21.0)]),
- dict(part=8, chapter='જરૂરી પુરાવા', ph=1, label='જરૂરી પુરાવા', big=['અરજી પહેલાં', 'બધા પુરાવા', 'તૈયાર રાખો'], pieces=[(REC, 21.0, 24.0)]),
+ dict(part=4, chapter='એપ ખોલો', label='જાણકાર ખોલો', big=['સૌથી પહેલાં', 'જાણકાર એપ', 'ખોલો'], pieces=[(REC, 0.0, 5.5)]),
+ dict(part=5, label='યોજના પર ટચ', big=['નીચે', 'યોજના', 'પર ટચ કરો'], pieces=[(REC, 5.5, 11.5)]),
+ dict(part=6, chapter='યોજના શોધો', label='નામથી શોધો', big=['શોધના ખાનામાં', 'યોજનાનું નામ', 'લખો'], pieces=[(REC, 11.5, 17.5)]),
+ dict(part=7, chapter='કોને મળે, કેટલી સહાય', label='કોને મળે, કેટલી સહાય', big=['યોજના ખોલો,', 'કોને મળે', 'કેટલી સહાય'], pieces=[(REC, 17.5, 21.0)]),
+ dict(part=8, chapter='જરૂરી પુરાવા', label='જરૂરી પુરાવા', big=['અરજી પહેલાં', 'બધા પુરાવા', 'તૈયાર રાખો'], pieces=[(REC, 21.0, 24.0)]),
 ]
 
 MAX_SPEED = 3.0
@@ -67,10 +66,18 @@ BLUR = [
  # (REC, 30.0, 40.0, 'rect', (40, 430, 960, 810)),   # e.g. a name or mobile number typed in a form
 ]
 
-# kesari tap boxes: (recording, from s, to s, (x0, y0, x1, y1)) - shown until the moment of the tap
+# kesari tap boxes: (recording, from s, to s, (x0, y0, x1, y1)) - shown until the moment of the tap;
+# the same place also appears big in the magnifier beside the phone (0.5 s before the tap until 0.9 s after)
 TAPS = [
- (REC, 8.5, 10.0, (300, 2230, 520, 2380)),
+ (REC, 8.4, 9.9, (250, 2140, 400, 2270)),     # "યોજના" in the bottom menu
+ (REC, 11.0, 12.4, (70, 510, 830, 630)),      # the search box
 ]
+
+# magnifier for a part that is talked about but not tapped: (recording, from s, to s, (x0, y0, x1, y1))
+ZOOMS = [
+ (REC, 21.3, 24.4, (40, 1370, 1040, 1770)),   # "કોને મળે" on the scheme page
+]
+# MAGNIFY = False   # no magnifier at all (tap boxes stay)
 
 # YouTube thumbnail (scripts/thumbnail.py)
 THUMB = dict(line1='યોજના કોને મળે?', line2='કયા પુરાવા જોઈએ?', big='જાણકાર', big_suffix='',

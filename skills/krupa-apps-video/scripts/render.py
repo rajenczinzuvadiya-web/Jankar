@@ -1,13 +1,16 @@
 """KruPa app tutorial video, 1920x1080 (Jankar / KruPa Digital Hub / KruPa Doc Hub).
 python3 render.py PROJECT timeline | chapters | stills t1 t2 ... | all [FINAL.mp4]
 Order: silent app notice (if the app has one) -> welcome (logo + app name while the greeting plays) -> title slide ->
-step slides (big text, phone, step list) -> optional helpline call -> outro (link + like / share / subscribe / WhatsApp)."""
+step slides (step N / M and big text on the left, the app screen almost the whole height on the right, the part being
+tapped big in a magnifier) -> optional helpline call -> outro (link + like / share / subscribe / WhatsApp).
+The bottom bar (logo, link, channel) is only on the intro and the outro."""
 import sys, os, json, math, subprocess
 import numpy as np, cv2
 from PIL import Image, ImageDraw
 import importlib.util
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from look import *
+from screen import REC_W, REC_H, read_frame, frames, process, small, Magnifier
 
 PROJ = os.path.abspath(sys.argv[1])
 _spec = importlib.util.spec_from_file_location('config', os.path.join(PROJ, 'config.py'))
@@ -125,20 +128,22 @@ def timeline_json():
 
 # ---------------- subtitles ----------------
 _sub_cache = {}
-def sub_img(txt):
-    if txt in _sub_cache: return _sub_cache[txt]
-    t = text_img(txt, fit(txt, 700, 42, W - 200), WHITE, pad=0)
+def sub_img(txt, maxw=None):
+    if (txt, maxw) in _sub_cache: return _sub_cache[(txt, maxw)]
+    t = text_img(txt, fit(txt, 700, 42, (maxw or W - 130) - 70), WHITE, pad=0)
     w, h = t.size[0] + 70, 76
     box = rrect(w, h, 20, DEEP + (232,))
     ImageDraw.Draw(box).rounded_rectangle((0, 0, 9, h - 1), 4, fill=KESARI)
     ImageDraw.Draw(box).rounded_rectangle((w - 10, 0, w - 1, h - 1), 4, fill=KESARI)
     box.alpha_composite(t, ((w - t.size[0]) // 2, (h - t.size[1]) // 2 + 2))
-    _sub_cache[txt] = np.asarray(box); return _sub_cache[txt]
-def draw_sub(fr, t):
+    _sub_cache[(txt, maxw)] = np.asarray(box); return _sub_cache[(txt, maxw)]
+def draw_sub(fr, t, cx=None, bottom=None, maxw=None):
+    """subtitle centred on cx (default: the middle), its bottom edge at `bottom` (default: just above the bottom bar)"""
+    cx = W / 2 if cx is None else cx; bottom = BAR_Y - 14 if bottom is None else bottom
     for a, b, txt in SUBS:
         if a <= t < b:
-            im = sub_img(txt); al = min(1, (t - a) / 0.12, (b - t) / 0.12)
-            paste(fr, im, (W - im.shape[1]) / 2, BAR_Y - im.shape[0] - 14, al)
+            im = sub_img(txt, maxw); al = min(1, (t - a) / 0.12, (b - t) / 0.12)
+            paste(fr, im, cx - im.shape[1] / 2, bottom - im.shape[0], al)
             return
 
 # ---------------- encoder ----------------
@@ -161,9 +166,6 @@ def light_bg():
     d.ellipse((-260, 620, 420, 1300), fill=KESARI + (22,))
     d.ellipse((1640, -220, 2160, 300), fill=NAVY + (18,))
     d.ellipse((1500, 820, 1760, 1080), fill=KESARI + (16,))
-    for k in range(0, W, 46):   # faint dot grid
-        for j in range(0, BAR_Y, 46):
-            d.point((k + 12, j + 12), fill=NAVY + (28,))
     return im
 def navy_bg():
     yy, xx = np.mgrid[0:H, 0:W]
@@ -217,152 +219,57 @@ def render_intro(stills=None):
         else: p.stdin.write(fr.tobytes())
     if p: finish(p, tmp)
 
-# ---------------- phone ----------------
-PH_W, PH_H = 342, 760
-PH_X, PH_Y = (W - PH_W) // 2, 46
+# ---------------- phone (almost the whole height) + magnifier ----------------
+PH_W, PH_H = 450, 1000                    # the app screen on a slide (recording 1080x2400 made small)
+PH_X, PH_Y = W - 100 - PH_W, 40
+SC = PH_W / REC_W
+COL_X0, COL_X1 = 90, PH_X - 80            # left column: step, big text, magnifier, subtitles
+COL_CX = (COL_X0 + COL_X1) // 2
+NSTEP = len(steps)
 def phone_frame():
-    bw = 14; im = Image.new('RGBA', (PH_W + 2 * bw, PH_H + 2 * bw + 8), (0, 0, 0, 0))
+    bw = 12; im = Image.new('RGBA', (PH_W + 2 * bw, PH_H + 2 * bw), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, im.size[0] - 1, im.size[1] - 1), 46, fill=(18, 24, 40, 255))
-    d.rounded_rectangle((3, 3, im.size[0] - 4, im.size[1] - 4), 43, outline=(70, 80, 110, 255), width=2)
+    d.rounded_rectangle((0, 0, im.size[0] - 1, im.size[1] - 1), 44, fill=(18, 24, 40, 255))
+    d.rounded_rectangle((3, 3, im.size[0] - 4, im.size[1] - 4), 41, outline=(70, 80, 110, 255), width=2)
     sh, p = shadowed(im, r=24, off=(0, 14), alpha=110)
     return sh, PH_X - bw - p, PH_Y - bw - p
 PHONE, PHX, PHY = phone_frame()
 _m = Image.new('L', (PH_W, PH_H), 0); ImageDraw.Draw(_m).rounded_rectangle((0, 0, PH_W - 1, PH_H - 1), 34, fill=255)
 SCR_A = (np.asarray(_m).astype(np.float32) / 255)[..., None]
+def put_screen(fr, scr, x):
+    x = int(x); reg = fr[PH_Y:PH_Y + PH_H, x:x + PH_W]; w = reg.shape[1]
+    reg[:] = (scr[:, :w] * SCR_A[:, :w] + reg * (1 - SCR_A[:, :w])).astype(np.uint8)
 
-SC = PH_W / 1080.0
-def clip_frames(step):
-    """yield (src, src_time, rgb frame 342x760) at output fps for this step."""
-    sp = step['speed']
-    for src, t0, t1 in step['pieces']:
-        n = int(round((t1 - t0) / sp * FPS))
-        cmd = ['ffmpeg', '-v', 'error', '-ss', f'{t0:.3f}', '-t', f'{t1 - t0 + 0.2:.3f}', '-i', src,
-               '-vf', f'setpts=(PTS-STARTPTS)/{sp:.5f},fps={FPS},scale={PH_W}:{PH_H}:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
-        p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
-        last = None
-        for k in range(n):
-            buf = p.stdout.read(PH_W * PH_H * 3)
-            if len(buf) < PH_W * PH_H * 3:
-                if last is None: raise RuntimeError(f'no frames from {src} at {t0}s - check the piece times')
-                fr = last
-            else:
-                fr = np.frombuffer(buf, np.uint8).reshape(PH_H, PH_W, 3).copy(); last = fr
-            yield src, t0 + k / FPS * sp, fr
-        p.stdout.close(); p.wait()
+BLUR = [(P(s), a, b, k, box) for s, a, b, k, box in C.BLUR]
+TAPS = [(P(s), a, b, box) for s, a, b, box in C.TAPS]
+ZOOMS = [(P(s), a, b, box) for s, a, b, box in getattr(C, 'ZOOMS', [])]
+MAG = Magnifier(TAPS, ZOOMS, getattr(C, 'MAGNIFY', True))
+def screen(src, ts, raw, hold=0.0, taps=True): return process(raw, src, ts, BLUR, TAPS, hold, taps)
 
-def process_screen(src, ts, fr, hold_t=0.0, taps=True):
-    fr = fr.copy()
-    for s, a, b, kind, box in C.BLUR:
-        if P(s) != src or not (a <= ts < b): continue
-        if kind == 'rect':
-            x0, y0, x1, y1 = [int(v * SC) for v in box]
-            roi = fr[y0:y1, x0:x1]
-            if roi.size: fr[y0:y1, x0:x1] = cv2.GaussianBlur(cv2.resize(cv2.resize(roi, (max(1, roi.shape[1] // 8), max(1, roi.shape[0] // 8)), interpolation=cv2.INTER_AREA), (roi.shape[1], roi.shape[0]), interpolation=cv2.INTER_LINEAR), (0, 0), 3)
-        else:
-            cx, cy, rx, ry = [int(v * SC) for v in box]
-            x0, y0, x1, y1 = max(cx - rx, 0), max(cy - ry, 0), min(cx + rx, PH_W), min(cy + ry, PH_H)
-            roi = fr[y0:y1, x0:x1]
-            bl = cv2.GaussianBlur(cv2.resize(cv2.resize(roi, (max(1, roi.shape[1] // 14), max(1, roi.shape[0] // 14)), interpolation=cv2.INTER_AREA), (roi.shape[1], roi.shape[0])), (0, 0), 4)
-            m = np.zeros(roi.shape[:2], np.uint8); cv2.ellipse(m, (cx - x0, cy - y0), (rx, ry), 0, 0, 360, 255, -1)
-            m = (m[..., None] / 255.0)
-            fr[y0:y1, x0:x1] = (bl * m + roi * (1 - m)).astype(np.uint8)
-    if not taps: return fr
-    for s, a, b, box in C.TAPS:
-        if P(s) != src or not (a <= ts < b): continue
-        x0, y0, x1, y1 = [int(v * SC) for v in box]
-        g = 0.5 + 0.5 * math.sin(((ts - a) + hold_t) * 2 * math.pi * 1.6)
-        grow = int(3 * g)
-        ov = fr.copy()
-        cv2.rectangle(ov, (x0 - 3 - grow, y0 - 3 - grow), (x1 + 3 + grow, y1 + 3 + grow), KESARI, -1)
-        fr = cv2.addWeighted(ov, 0.10, fr, 0.90, 0)
-        cv2.rectangle(fr, (x0 - 3 - grow, y0 - 3 - grow), (x1 + 3 + grow, y1 + 3 + grow), KESARI, 4, cv2.LINE_AA)
-    return fr
-
-# ---------------- step slides ----------------
+# ---------------- step slides: step N / M, big text, magnifier, the phone ----------------
 BG_LIGHT = light_bg()
 def left_layer(i, s):
-    im = Image.new('RGBA', (720, 780), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    im.alpha_composite(pill(f'સ્ટેપ {i + 1}', F(700, 40), WHITE, KESARI, h=70, padx=28), (0, 0))
-    y = 104
+    im = Image.new('RGBA', (COL_X1 - COL_X0, 420), (0, 0, 0, 0))
+    im.alpha_composite(pill(f'સ્ટેપ {i + 1} / {NSTEP}', F(700, 40), WHITE, KESARI, h=70, padx=28), (0, 0))
+    y = 100
     for k, line in enumerate(s['big']):
-        t = text_img(line, fit(line, 700, 78, 690), NAVY if k != 1 else KESARI, pad=0)
-        im.alpha_composite(t, (0, y)); y += 106
-    d.rounded_rectangle((0, y + 14, 150, y + 26), 6, fill=KESARI)
+        t = text_img(line, fit(line, 700, 84, COL_X1 - COL_X0 - 20), NAVY if k != 1 else KESARI, pad=0)
+        im.alpha_composite(t, (0, y)); y += 100
     return im
-
-def header_layer():
-    im = Image.new('RGBA', (720, 140), (0, 0, 0, 0))
-    im.alpha_composite(logo(112), (0, 4))
-    wm = B.wordmark(46, on_navy=False); im.alpha_composite(wm, (130, 20))
-    ln = text_img(B.line, fit(B.line, 600, 28, 560), KESARI_INK, pad=0); im.alpha_composite(ln, (132, 84))
-    return im
-HEADER = header_layer()
-
-CARD_X, CARD_Y, CARD_W, CARD_H = 1206, 46, 666, 790
-def card_base(phase):
-    card = rrect(CARD_W, CARD_H, 30, WHITE + (255,))
-    d = ImageDraw.Draw(card)
-    d.rounded_rectangle((0, 0, CARD_W - 1, 104), 30, fill=NAVY)
-    d.rectangle((0, 70, CARD_W - 1, 104), fill=NAVY)
-    t = text_img(C.PHASES[phase], fit(C.PHASES[phase], 700, 38, CARD_W - 60), WHITE, pad=0)
-    card.alpha_composite(t, ((CARD_W - t.size[0]) // 2, (104 - t.size[1]) // 2 + 2))
-    d.rectangle((0, 104, CARD_W - 1, 110), fill=KESARI)
-    return shadowed(card, r=22, off=(0, 12), alpha=60)
-CARDS = {ph: card_base(ph) for ph in C.PHASES}
-ITEM_H = 92
-def item_img(num, label, state):
-    w = CARD_W - 40; im = Image.new('RGBA', (w, ITEM_H - 10), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    if state == 'active':
-        d.rounded_rectangle((0, 0, w - 1, ITEM_H - 11), 18, fill=LIGHT_K + (255,))
-        d.rounded_rectangle((0, 0, 9, ITEM_H - 11), 4, fill=KESARI)
-    cx, cy, r = 50, (ITEM_H - 10) // 2, 27
-    if state == 'done':
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=KESARI)
-        d.line([(cx - 13, cy + 1), (cx - 4, cy + 11), (cx + 14, cy - 10)], fill=WHITE, width=7, joint='curve')
-    else:
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=NAVY if state == 'active' else WHITE, outline=NAVY, width=3)
-        nt = text_img(str(num), F(700, 30), WHITE if state == 'active' else NAVY, pad=0)
-        im.alpha_composite(nt, (cx - nt.size[0] // 2, cy - nt.size[1] // 2 + 2))
-    t = text_img(label, fit(label, 700 if state == 'active' else 600, 34, w - 110), NAVY if state != 'done' else MUTED, pad=0)
-    im.alpha_composite(t, (96, (ITEM_H - 10 - t.size[1]) // 2 + 2))
-    return np.asarray(im)
-_items = {}
-def item(i, state):
-    k = (i, state)
-    if k not in _items: _items[k] = item_img(i + 1, steps[i]['label'], state)
-    return _items[k]
+MG_W, MG_H = min(1100, COL_X1 - COL_X0), 400
+MG_X, MG_Y = COL_CX - MG_W // 2, 520
+SUB_BOTTOM, SUB_MAXW = 1052, COL_X1 - COL_X0 + 10
 
 BASE_STEP = np.asarray(BG_LIGHT.convert('RGB')).copy()
-BASE_STEP[BAR_Y:] = BAR
 paste(BASE_STEP, PHONE, PHX, PHY)
-
-def draw_card(fr, si, t):
-    s = steps[si]; ph = s['ph']; lt = t - s['t0']
-    sh, p = CARDS[ph]
-    paste(fr, sh, CARD_X - p, CARD_Y - p)
-    first = min(j for j in range(len(steps)) if steps[j]['ph'] == ph)
-    last = max(j for j in range(len(steps)) if steps[j]['ph'] == ph)
-    for j in range(first, si + 1):
-        y = CARD_Y + 130 + (j - first) * ITEM_H
-        if j < si:
-            done_a = ease(lt / 0.35) if j == si - 1 else 1.0
-            paste(fr, item(j, 'pending'), CARD_X + 20, y, 1 - done_a)
-            paste(fr, item(j, 'done'), CARD_X + 20, y, done_a)
-        else:
-            k = ease(lt / 0.5)
-            fin = s['t1'] - 0.8 if j == last else 1e9
-            if t >= fin:
-                a = ease((t - fin) / 0.35)
-                paste(fr, item(j, 'active'), CARD_X + 20, y, 1 - a); paste(fr, item(j, 'done'), CARD_X + 20, y, a)
-            else:
-                paste(fr, item(j, 'active'), CARD_X + 20 + 70 * (1 - k), y, k)
-
 LEFT = [np.asarray(left_layer(i, s)) for i, s in enumerate(steps)]
+def has_focus(s):
+    return MAG.on and any(f[0] == src and f[1] < t1 and f[2] > t0 for src, t0, t1 in s['pieces'] for f in MAG.focus)
+LEFT_Y = [70 if has_focus(s) else 250 for s in steps]   # no magnifier in the step: the big text sits in the middle
 def render_steps(stills=None):
     p, tmp = (None, None) if stills else encoder('s02_steps')
     for si, s in enumerate(steps):
-        nf = nframes(s['t0'], s['t1']); gen = clip_frames(s); last = None; hold = 0
+        nf = nframes(s['t0'], s['t1']); gen = frames(s['pieces'], s['speed'], FPS); last = None; hold = 0
         for k in range(nf):
             t = (int(round(s['t0'] * FPS)) + k) / FPS
             try:
@@ -371,53 +278,47 @@ def render_steps(stills=None):
                 src, ts, raw = last; hold += 1 / FPS
             if stills and not any(abs(t - x) < 0.5 / FPS for x in stills): continue
             fr = BASE_STEP.copy()
-            paste(fr, HEADER, 70, 44)
             lt = t - s['t0']; k1 = ease(lt / 0.45)
-            paste(fr, LEFT[si], 70 - 50 * (1 - k1), 250, k1)
-            scr = process_screen(src, ts, raw, hold)
-            reg = fr[PH_Y:PH_Y + PH_H, PH_X:PH_X + PH_W]
-            reg[:] = (scr * SCR_A + reg * (1 - SCR_A)).astype(np.uint8)
-            draw_card(fr, si, t)
-            draw_sub(fr, t)
+            paste(fr, LEFT[si], COL_X0 - 50 * (1 - k1), LEFT_Y[si], k1)
+            full = screen(src, ts, raw, hold)
+            put_screen(fr, small(full, PH_W, PH_H), PH_X)
+            MAG.draw(fr, full, src, ts, s['speed'], MG_X, MG_Y, MG_W, MG_H, 2.6, PH_X, PH_Y, SC)
+            draw_sub(fr, t, COL_CX, SUB_BOTTOM, SUB_MAXW)
             if stills: Image.fromarray(fr).save(f'{OUT}/still_step{si + 1}_{t:.1f}.jpg')
             else: p.stdin.write(fr.tobytes())
     if p: finish(p, tmp)
 
 # ---------------- title ----------------
 def title_layers():
-    L = {'logo': logo(300)}
-    L['l1'] = text_img(C.TITLE_TOP, fit(C.TITLE_TOP, 700, 84, 1180), KESARI_ON_NAVY, pad=0)
-    L['l2'] = text_img(C.TITLE_MID, fit(C.TITLE_MID, 600, 66, 1180), WHITE, pad=0)
-    L['l3'] = text_img(C.TITLE_BOT, fit(C.TITLE_BOT, 700, 84, 1180), WHITE, pad=0)
-    L['pill'] = pill(C.TITLE_PILL, F(700, 38), NAVY, WHITE, h=70)
+    L = {'logo': logo(260)}
+    L['l1'] = text_img(C.TITLE_TOP, fit(C.TITLE_TOP, 700, 84, COL_X1 - 120), KESARI_ON_NAVY, pad=0)
+    L['l2'] = text_img(C.TITLE_MID, fit(C.TITLE_MID, 600, 66, COL_X1 - 120), WHITE, pad=0)
+    L['l3'] = text_img(C.TITLE_BOT, fit(C.TITLE_BOT, 700, 84, COL_X1 - 120), WHITE, pad=0)
+    L['pill'] = pill(C.TITLE_PILL, fit(C.TITLE_PILL, 700, 38, COL_X1 - 200), NAVY, WHITE, h=70)
     return {k: np.asarray(v) for k, v in L.items()}
 def first_screen():
     src, ts = C.TITLE_SCREEN
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(ts), '-i', P(src), '-frames:v', '1', '-vf', f'scale={PH_W}:{PH_H}:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
-    return process_screen(P(src), ts, np.frombuffer(raw, np.uint8).reshape(PH_H, PH_W, 3), taps=False)
+    return small(screen(P(src), ts, read_frame(P(src), ts), taps=False), PH_W, PH_H)
 def render_title(stills=None):
-    L = title_layers(); base = navy_base()
+    L = title_layers(); base = np.asarray(NAVY_BG.convert('RGB')).copy()
     scr = first_screen()
     p, tmp = (None, None) if stills else encoder('s01_title')
     n0 = int(round(TITLE_T0 * FPS)); n1 = int(round(TITLE_T1 * FPS))
-    phx = 1390
     for i in range(n0, n1):
         t = i / FPS; lt = t - TITLE_T0
         if stills and not any(abs(t - x) < 0.5 / FPS for x in stills): continue
         fr = base.copy()
-        k = back(lt / 0.6); sz = max(1, int(300 * (0.6 + 0.4 * k)))
+        k = back(lt / 0.6); sz = max(1, int(260 * (0.6 + 0.4 * k)))
         lg = cv2.resize(L['logo'], (sz, sz), interpolation=cv2.INTER_AREA)
-        paste(fr, lg, 120 + (300 - sz) / 2, 70 + (300 - sz) / 2, min(1, lt / 0.3))
+        paste(fr, lg, 120 + (260 - sz) / 2, 80 + (260 - sz) / 2, min(1, lt / 0.3))
         for j, key in enumerate(['l1', 'l2', 'l3']):
             kk = ease((lt - 0.35 - j * 0.25) / 0.5)
-            paste(fr, L[key], 120, [420, 530, 625][j] + 40 * (1 - kk), kk)
-        kk = ease((lt - 1.2) / 0.5); paste(fr, L['pill'], 120, 760 + 30 * (1 - kk), kk)
-        kp = ease((lt - 0.2) / 0.8); x = phx + 300 * (1 - kp)
-        fr2 = fr.copy(); paste(fr2, PHONE, x - PH_X + PHX, PHY)
-        reg = fr2[PH_Y:PH_Y + PH_H, int(x):int(x) + PH_W]
-        reg[:] = (scr[:, :reg.shape[1]] * SCR_A[:, :reg.shape[1]] + reg * (1 - SCR_A[:, :reg.shape[1]])).astype(np.uint8)
+            paste(fr, L[key], 120, [400, 510, 605][j] + 40 * (1 - kk), kk)
+        kk = ease((lt - 1.2) / 0.5); paste(fr, L['pill'], 120, 745 + 30 * (1 - kk), kk)
+        kp = ease((lt - 0.2) / 0.8); x = PH_X + 300 * (1 - kp)
+        fr2 = fr.copy(); paste(fr2, PHONE, x - PH_X + PHX, PHY); put_screen(fr2, scr, x)
         fr = (fr2.astype(np.float32) * kp + fr * (1 - kp)).astype(np.uint8)
-        draw_sub(fr, t)
+        draw_sub(fr, t, COL_CX, SUB_BOTTOM, SUB_MAXW)
         if stills: Image.fromarray(fr).save(f'{OUT}/still_title_{t:.1f}.jpg')
         else: p.stdin.write(fr.tobytes())
     if p: finish(p, tmp)
@@ -490,7 +391,7 @@ def call_env():
 def render_call(stills=None):
     if not CALL: return
     env = call_env()
-    base = navy_base()
+    base = np.asarray(NAVY_BG.convert('RGB')).copy()
     paste(base, logo(120), 70, 40)
     paste(base, B.wordmark(44), 205, 62)
     L = {}
@@ -519,7 +420,7 @@ def render_call(stills=None):
             if st - 0.2 <= lt < st + (b - a) + 0.3:
                 im = L[spk]; al = min(1, (lt - st + 0.2) / 0.2, (st + b - a + 0.3 - lt) / 0.2)
                 paste(fr, im, (W - im.shape[1]) / 2, 770, al)
-        draw_sub(fr, tt)
+        draw_sub(fr, tt, bottom=H - 40)
         if stills: Image.fromarray(fr).save(f'{OUT}/still_call_{tt:.1f}.jpg')
         else: p.stdin.write(fr.tobytes())
     if p: finish(p, tmp)
