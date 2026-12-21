@@ -76,6 +76,10 @@ export const store = {
   getCenterDraft: () => read('centerDraft', null),
   setCenterDraft: (d) => write('centerDraft', d),
 
+  // "એપ કેવી રીતે વાપરવી" પૉપઅપ (js/intro.js): { s: 'done' | 'later' | 'never', d: દિવસ }. null = હજુ પૂછ્યું નથી.
+  getIntro: () => read('intro', null),
+  setIntro: (v) => write('intro', v),
+
   clearAll() {
     ['profile', 'saved', 'notified', 'seen', 'docs', 'centerDraft'].forEach((k) => {
       delete memory[k];

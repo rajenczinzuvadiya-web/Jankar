@@ -15,6 +15,7 @@ import { fromHub } from './live.js';
 import { initSudharo, sudharoOn, sudharoOff, applySudharo } from './sudharo.js';
 import { initKapli, kapliOff, kapliBox } from './kapli.js';
 import { initTilt } from './tilt.js';
+import { introOnHome, startTour, introClose } from './intro.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems, splitForProfile } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
 import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
@@ -2234,6 +2235,8 @@ const NAV = [
   { route: 'help', href: '#/help', ic: 'call', label: 'જરૂરી ફોન નંબર' },
   { route: 'kendra', href: '#/kendra', ic: 'pin', label: 'ફોર્મ ક્યાં ભરાવવું' },
   { group: 'મદદ' },
+  // યુઝર 21/12/26: 4 પગલાંની ટૂર (js/intro.js), હોમ પર
+  { route: 'tour', href: '#/', ic: 'help', label: 'એપ કેવી રીતે વાપરવી', tour: true },
   { route: 'contact', href: '#/contact', ic: 'message', label: 'સંપર્ક અને સૂચન' },
   { route: 'about', href: '#/about', ic: 'info', label: 'અમારા વિશે' },
 ];
@@ -2248,7 +2251,7 @@ function navLinks() {
     k.docHub && `<a class="nl" href="${esc(krupaLink('docHub', 'menu'))}" target="_blank" rel="noopener">${icon('copy')}<span>KruPa Doc Hub<small>ઝેરોક્ષ દુકાન: ફોટો પરથી A4</small></span>${icon('external', 'ext')}</a>`,
   ].filter(Boolean);
   return (
-    navItems().map((n) => (n.group ? `<p class="group">${n.group}</p>` : `<a class="nl" href="${n.href}" data-route="${n.route}">${icon(n.ic)}<span>${n.label}</span></a>`)).join('') +
+    navItems().map((n) => (n.group ? `<p class="group">${n.group}</p>` : `<a class="nl" href="${n.href}" data-route="${n.route}"${n.tour ? ' data-tour' : ''}>${icon(n.ic)}<span>${n.label}</span></a>`)).join('') +
     (op.length ? `<p class="group">ઓપરેટર માટે</p>${op.join('')}` : '') +
     // યુઝર 25/11/26: ફોનમાં ફૂટરમાં ફક્ત ©, એટલે નિયમોનાં પેજ મેનુમાં (કમ્પ્યુટરના ફૂટરમાં પણ રહે)
     `<div class="nav-rules"><p class="group">નિયમો</p>${INFO_LINKS.filter((l) => !FOOT_SKIP.has(l.route)).map((l) => `<a class="nl" href="#/${l.route}" data-route="${l.route}">${icon(l.ic)}<span>${esc(l.label)}</span></a>`).join('')}</div>`
@@ -2290,6 +2293,18 @@ function openDrawer() {
   if (c) c.focus();
 }
 const closeDrawer = () => ($drawer.innerHTML = '');
+// મેનુનું "એપ કેવી રીતે વાપરવી": હોમ પર જઈ ટૂર (js/intro.js)
+let tourNext = false;
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-tour]')) return;
+  e.preventDefault();
+  closeDrawer();
+  if (currentRoute().name === 'home' && location.hash.replace(/^#\/?/, '') === '') startTour(false);
+  else {
+    tourNext = true;
+    location.hash = '#/';
+  }
+}, true);
 $drawer.addEventListener('click', (e) => {
   if (e.target.closest('[data-drawer-close]') || e.target.closest('a')) closeDrawer();
 });
@@ -2714,6 +2729,13 @@ function render(keep = false) {
   // ચેટમાં નીચેનું ખાનું: જમણે નીચેનું "જાણકાર સાથી" બટન અને "ઉપર જાઓ" ન જોઈએ
   document.documentElement.classList.toggle('on-sathi', name === 'sathi' && state.loaded);
   if (name === 'home' || !views_known(name)) startDhyan(), startTyping();
+  // "એપ કેવી રીતે વાપરવી": પહેલી વાર પૉપઅપ, કે મેનુમાંથી ટૂર (js/intro.js)
+  if (name === 'home' && state.loaded && !sudharoOn()) {
+    if (tourNext) {
+      tourNext = false;
+      setTimeout(() => startTour(false), 60);
+    } else introOnHome();
+  }
   // ટૅબ / શોધનું નામ: પેજનું મથાળું + એપનું નામ (હોમ પર લાંબું, index.html જેવું) — યુઝર 25/11/26
   const h1 = $view.querySelector('h1');
   document.title = h1 && name !== 'home' ? `${h1.textContent.trim()} — ${APP.name} એપ` : `${APP.name} એપ — યોજના, સહાય અને દાખલાની માહિતી ગુજરાતીમાં`;
@@ -3269,6 +3291,7 @@ window.addEventListener('hashchange', () => {
   closeDrawer();
   closePm();
   closeGs(false);
+  introClose();
   const wasForm = kAddOpen;
   render();
   if (wasForm && !kAddOpen && !kLeaveOk && kendraDirty()) kendraLeaveAsk();

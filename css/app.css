@@ -774,6 +774,26 @@ button.help-row { width: 100%; font: inherit; color: inherit; text-align: left; 
 .dialog h2 { font-size: 1.1rem; font-weight: 700; }
 .dialog p { margin-top: .5rem; color: var(--muted); }
 .dialog .row { justify-content: flex-end; margin-top: 1rem; }
+/* "એપ કેવી રીતે વાપરવી" (js/intro.js, યુઝર 21/12/26): પહેલી વાર પૉપઅપ + 4 પગલાંની ટૂર */
+.dialog.intro { padding: 1.4rem 1.2rem 1.2rem; text-align: center; }
+.intro-logo { display: block; width: 4rem; height: 4rem; margin: 0 auto .75rem; border-radius: 1rem; }
+.dialog.intro h2 { font-size: 1.25rem; }
+.dialog.intro p { margin-top: .4rem; font-size: 1.02rem; }
+.intro-act { display: grid; gap: .6rem; margin-top: 1.2rem; }
+.intro-two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.intro-two .btn { color: var(--muted); font-weight: 600; }
+.tour { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 80; }
+.tour-block { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.tour.no-hole .tour-block { background: rgba(10, 15, 28, .62); }
+.tour-hole { position: fixed; border-radius: .9rem; pointer-events: none; box-shadow: 0 0 0 3px var(--kesari), 0 0 0 9999px rgba(10, 15, 28, .62); transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
+.tour-card { position: fixed; top: 0; left: 0; width: calc(100vw - 24px); max-width: 22rem; padding: 1rem 1rem .9rem; border-radius: 1rem; background: var(--surface); color: var(--ink); box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+.tour-n { font-size: .82rem; font-weight: 700; color: var(--kesari-ink); }
+.tour-card h2 { margin-top: .1rem; font-size: 1.15rem; font-weight: 700; }
+.tour-card #tour-p { margin-top: .3rem; color: var(--muted); line-height: 1.55; }
+.tour-act { display: flex; align-items: center; gap: .5rem; margin-top: .9rem; }
+.tour-gap { flex: 1; }
+.tour-act [data-tour-go="end"] { padding-left: .35rem; padding-right: .35rem; border-color: transparent; color: var(--muted); font-weight: 600; }
+.tour-act .btn-primary { min-width: 5.5rem; }
 .icon-btn { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; border: 0; background: none; cursor: pointer; color: var(--muted); }
 .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
 .menu-list { display: grid; gap: .15rem; margin-top: .5rem; }
