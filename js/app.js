@@ -515,6 +515,14 @@ function stopDhyan() {
   clearInterval(dhyanTimer);
   dhyanTimer = null;
 }
+// કી-બોર્ડથી અંદર છે? Chrome / Edge 86 પહેલાંના ':focus-visible' ઓળખતા નથી અને દર વખતે ભૂલ ફેંકે (🐞 10/12/26) — ત્યાં ફરતું રહે
+function keyFocusIn(box) {
+  try {
+    return !!box.querySelector(':focus-visible');
+  } catch (e) {
+    return false;
+  }
+}
 function startDhyan() {
   stopDhyan();
   const box = document.querySelector('.dhyan');
@@ -523,7 +531,7 @@ function startDhyan() {
     if (!document.querySelector('.dhyan')) return stopDhyan();
     // માઉસ ઉપર હોય (કમ્પ્યુટર) કે કી-બોર્ડથી અંદર હોય તો થોભે; ફોનમાં ટપકું દબાવ્યા પછી પણ ફરતું રહે
     const hover = matchMedia('(hover: hover)').matches && box.matches(':hover');
-    if (document.hidden || hover || box.querySelector(':focus-visible')) return;
+    if (document.hidden || hover || keyFocusIn(box)) return;
     showDhyan(dhyanAt + 1);
   }, DHYAN_MS);
 }
