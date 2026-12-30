@@ -1,5 +1,12 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 30/12/26 — Play Store: Production ની અરજી નામંજૂર, ટેસ્ટર ફરી જોડવાના
+- Google (19/12/26): "Your app requires more testing". ચોક્કસ કારણ લખ્યું નથી; 14 દિવસ વધુ ટેસ્ટ. 30/12 ના Dashboard માં 12 ટેસ્ટર, 11 દિવસ સતત → બટન આશરે 02/01/27 પછી ખૂલે.
+- યુઝર: ટેસ્ટર એપ ખોલતા નથી, અને યાદ છે ત્યાં સુધી ઘણાએ "Become a tester" દબાવ્યું નહોતું, સીધી લિંકથી એપ નાખી હતી. હવે દરેક પાસે `https://play.google.com/apps/testing/in.krupadigitalhub.jankar` ખોલાવી "You are a tester" નો સ્ક્રીનશૉટ લેવો.
+- "જાણકાર ટેસ્ટર યાદી" (યુઝરનું ખાનગી પેજ: https://claude.ai/artifact/9RFj59dkGAnzn6GxW7gd4i): 30 ટેસ્ટર, 31/12/26 થી 13/01/27 નવી શરૂઆત, દરેક સામે મેસેજ / ટેસ્ટર બન્યા / ઇન્સ્ટોલ / અભિપ્રાય નાં ખાનાં. નવાં બટન browser માં ચકાસ્યાં નથી. ટેસ્ટરનાં Gmail આ repo માં ન લખવાં (public).
+- ફરી અરજી આશરે 10/01 થી 14/01/27: સાચા અભિપ્રાય ભેગા થયા પછી `store/production-apply.md` ના જવાબ નવા લખવા ("19 ટેસ્ટરે 14 દિવસ વાપરી" સાચું નહોતું, ફરી ન વાપરવું).
+- એપનો કોડ બદલાયો નથી (version એ જ).
+
 ## 29/12/26 — 🐞 જૂના Edge / Chrome માં ':focus-visible' ની ભૂલ
 - Digital Hub ની ભૂલ યાદી (10/12, Windows Edge, v0.31.0): "ધ્યાન રાખો" ની પટ્ટી જાતે ફરે ત્યારે `querySelector(':focus-visible')` જૂના browser (86 પહેલાં) માં ભૂલ ફેંકે, એટલે પટ્ટી ફરતી અટકી જતી. હવે `keyFocusIn()` ભૂલ પકડી લે અને પટ્ટી ફરતી રહે.
 - version 0.32.1, sw v62. ચેક: `check-js`, Playwright (જૂના browser જેવું બનાવી) PASS.
@@ -596,7 +603,7 @@
 1. GitHub Pages માં "Enforce HTTPS" ✓ (ન થાય તો 1 કલાક પછી).
 2. **Play Store (દરેક પગલે Claude સાથે, screenshot મોકલતા રહો):** ✓ એપ બની, Internal testing, ફોનમાં ઇન્સ્ટોલ (30/11/26). (a) ઉપરની પટ્ટી: Default browser = Chrome + Chrome update, પછી એપ ખોલીને કહેવું. (b) ✓ App content 11 / 11 (01/12/26). (c) ✓ Store listing: નવું વર્ણન, નવું બેનર, 8 ફોટા, AI લેબલ (આઇકન, બેનર, ફોટા — Gemini ના માણસવાળા ફોટા). (d) ✓ Closed testing (Alpha) Google ને તપાસ માટે મોકલ્યું 01/12/26: India, 1 (1.0.0.0), 5 ટેસ્ટર-યાદી (Jayeshbhai, Jorubhai, Rajenkumar, Wife + 1), Feedback krupadigitalhub@gmail.com, Advertising ID = No. ✓ Google એ મંજૂર કર્યું 03/12/26 (Closed testing ચાલુ). **હવે:** બીજા 7-10 Gmail ભેગા કરી Testers માં ઉમેરવા (એક યાદી "જાણકાર ટેસ્ટર"); Google મંજૂર કરે (ઈમેલ) એટલે Claude ને કહેવું → ટેસ્ટરને લિંક + મેસેજ. ✓ 12 ટેસ્ટર × 14 દિવસ પૂરા (19/12/26). (e) **હવે:** Production અરજી — `store/production-apply.md` ના જવાબ કોપી-પેસ્ટ; મંજૂરી પછી Production release.
 2b. **નિર્ણય (30/11/26): Digital Hub રોજના ડ્રાફ્ટ** — ગુજરાતની 9 સાઇટ Vercel ને જોડાવા નથી દેતી (UND_ERR_CONNECT_TIMEOUT), PM Kisan નું સર્ટિફિકેટ અધૂરું. યુઝર કહે: 1 = GitHub ના server પરથી ટેસ્ટ (કામચલાઉ branch push ની પરવાનગી જોઈએ), 2 = PM Kisan સર્ટિફિકેટ ઠીક, 3 = ગુજરાતની 9 સાઇટ બંધ.
-3. 12 ટેસ્ટર (Gmail) ભેગા કરવા: 14 દિવસનો ટેસ્ટ. એપ Play Store પર બધા માટે લાઇવ થાય એટલે Claude ને કહેવું ("Play Store લાઇવ") — ઇન્સ્ટોલ પટ્ટી સીધી Play Store ખોલશે.
+3. **ટેસ્ટર (30/12/26):** રોજ 3–5 ટેસ્ટરને ફોન કરી "Become a tester" કરાવવું, Play Store માંથી એપ નખાવવી, ખોલાવવી, સાચો અભિપ્રાય લેવો અને "જાણકાર ટેસ્ટર યાદી" માં ✓ કરવું. Play Console માંથી કોઈને કાઢવા નહીં. 10/01/27 આસપાસ સૂચન + Dashboard નો screenshot Claude ને → નવા જવાબ → ફરી અરજી. એપ Play Store પર બધા માટે લાઇવ થાય એટલે Claude ને કહેવું ("Play Store લાઇવ") — ઇન્સ્ટોલ પટ્ટી સીધી Play Store ખોલશે.
 4. Digital Hub માં ફોટા મૂકવા: એડમિન → મેનુમાં "જાણકાર એપ" → ઉપર ટેબ "યોજના / દસ્તાવેજ" → યોજના ખોલો → ઉપર "ફોટો" અને પગલાંમાં screenshot → સેવ. 3 કલાકમાં જાણકારમાં.
 5. **Search Console (29/11/26, જરૂરી):** search.google.com/search-console → ઉપર ડાબે `jankar.krupadigitalhub.in` પસંદ → ઉપરના ખાનામાં `https://jankar.krupadigitalhub.in/` લખી Enter → "Request indexing" → 1–2 મિનિટ. પછી ડાબે "Sitemaps" → ત્યાં "Success" છે? "Couldn't fetch" હોય તો ⋮ → Remove → ફરી `sitemap.xml` → Submit. સ્ક્રીનશૉટ Claude ને. ગૂગલમાં આવતાં 3–14 દિવસ.
 6. Play Console: "Full description" `store/listing.md` નું **નવું** (29/11/26: જાણકાર સાથી ઉમેર્યો). App content → Data safety: `store/listing.md` ના **નવા** જવાબ (24/11/26: "Yes" અને 5 ખાનાં — Name, Phone number ઉમેરાયા) **+ Analytics ની 2 લાઇન (25/11/26 થી ચાલુ)**. એપ મોકલતાં પહેલાં જરૂરી.
